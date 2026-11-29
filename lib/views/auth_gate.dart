@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/providers/event_provider.dart';
 import 'package:opendoor/providers/forum_provider.dart';
+import 'package:opendoor/providers/location_provider.dart';
 import 'package:opendoor/repositories/auth_repository.dart';
+import 'package:opendoor/repositories/calendar_repository.dart';
+import 'package:opendoor/repositories/event_repository.dart';
 import 'package:opendoor/repositories/forum_repository.dart';
+import 'package:opendoor/repositories/location_repository.dart';
 import 'package:opendoor/views/forum/forum_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'login_view.dart';
@@ -26,13 +32,29 @@ class AuthGate extends StatelessWidget {
         }
 
         // key makes sure different users get different providers
-        return ChangeNotifierProvider(
+        return MultiProvider(
           key: ValueKey(user.id),
-          create: (_) =>
-              // uncomment to view forum page
-              // create provider and instantly call loadProfile on it
-              ForumProvider(ForumRepository(Supabase.instance.client))
-                ..loadPosts(),
+          providers: [
+            ChangeNotifierProvider(
+              create: (_) =>
+                  // uncomment to view forum page
+                  // create provider and instantly call loadProfile on it
+                  ForumProvider(ForumRepository(Supabase.instance.client))
+                    ..loadPosts(),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => LocationProvider(LocationRepository()),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => EventProvider(
+                repository: EventRepository(Supabase.instance.client),
+                calendar: CalendarRepository(),
+                location: context.read<LocationProvider>(),
+                preferences: context.read<SharedPreferences>(),
+                currentUserId: user.id,
+              ),
+            ),
+          ],
 
           // TODO (ALL): change from calling just one specific view to
           // a HomeView with tabs for everything we have so far

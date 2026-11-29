@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:opendoor/views/connectivity_gate.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -14,7 +16,14 @@ Future<void> main() async {
     publishableKey: dotenv.get('SUPABASE_KEY'),
   );
 
-  runApp(const MyApp());
+  final preferences = await SharedPreferences.getInstance();
+
+  runApp(
+    Provider<SharedPreferences>.value(
+      value: preferences,
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
