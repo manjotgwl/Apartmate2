@@ -80,17 +80,13 @@ class EventProvider extends ChangeNotifier {
   /// - currentUserId: the signed-in user's id
   /// - now: the clock, replaceable in tests
   EventProvider({
-    required EventRepository repository,
-    required CalendarRepository calendar,
-    required LocationProvider location,
-    required SharedPreferences preferences,
+    required this._repository,
+    required this._calendar,
+    required this._location,
+    required this._preferences,
     required this.currentUserId,
     DateTime Function()? now,
-  }) : _repository = repository,
-       _calendar = calendar,
-       _location = location,
-       _preferences = preferences,
-       _now = now ?? DateTime.now {
+  }) : _now = now ?? DateTime.now {
     _radiusMiles = _readRadius();
     _location.addListener(_onLocationChanged);
     _changes = _repository.watchChanges().listen((_) => load());
