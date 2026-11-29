@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/recommendation_provider.dart';
 import '../repositories/profile_repository.dart';
-import 'profile_view.dart';
+import 'home_view.dart';
 
 class AuthGate extends StatelessWidget {
   final AuthRepository authRepository;
@@ -43,7 +43,7 @@ class AuthGate extends StatelessWidget {
               ),
             ),
           ],
-          child: ProfileView(authRepository: authRepository),
+          child: HomeView(authRepository: authRepository),
         );
       },
     );
