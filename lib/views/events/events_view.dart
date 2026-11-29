@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+import 'package:opendoor/models/event.dart';
+import 'package:opendoor/models/location_status.dart';
+import 'package:opendoor/models/rsvp_status.dart';
+import 'package:opendoor/providers/event_provider.dart';
+import 'package:opendoor/providers/location_provider.dart';
+import 'package:opendoor/views/events/event_details_view.dart';
+import 'package:opendoor/views/events/event_form_view.dart';
+import 'package:opendoor/views/events/event_helpers.dart';
+import 'package:provider/provider.dart';
+
+/// The Events page: pick a day and a distance, see that day's events,
+/// join one, or create a new one.
+class EventsView extends StatefulWidget {
+  /// Creates the Events page.
+  const EventsView({super.key});
+
+  @override
+  State<EventsView> createState() => _EventsViewState();
+}
+
+class _EventsViewState extends State<EventsView> {
+  int _dayIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final events = context.watch<EventProvider>();
+    final location = context.watch<LocationProvider>();
+    final dayEvents = events.eventsOn(events.days[_dayIndex]);
+    final banner = locationBannerText(location.status);
+    final blocked =
+        location.status == LocationStatus.serviceOff ||
+        location.status == LocationStatus.deniedForever;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Events')),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('createEventButton'),
+        elevation: 0,
+        highlightElevation: 0,
+        onPressed: () => openEventPage(context, const EventFormView()),
+        icon: const Icon(Icons.add),
+        label: const Text('Create'),
+      ),
+      body: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Row(
+              spacing: 8,
+              children: [
+                for (var i = 0; i < events.days.length; i++)
+                  ChoiceChip(
+                    key: Key('day_$i'),
+                    label: Text(eventDayLabel(context, events.days[i])),
+                    selected: i == _dayIndex,
+                    onSelected: (_) => setState(() => _dayIndex = i),
+                  ),
+              ],
+            ),
+          ),
+          if (events.hasLocation)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                spacing: 8,
+                children: [
+                  const Icon(Icons.near_me, size: 18),
+                  const Text('Distance:'),
+                  DropdownButton<int>(
+                    key: const Key('radiusDropdown'),
+                    value: EventProvider.radiusOptions.indexOf(
+                      events.radiusMiles,
+                    ),
+                    items: [
+                      for (
+                        var i = 0;
+                        i < EventProvider.radiusOptions.length;
+                        i++
+                      )
+                        DropdownMenuItem(
+                          value: i,
+                          child: Text(
+                            eventRadiusLabel(EventProvider.radiusOptions[i]),
+                          ),
+                        ),
+                    ],
+                    onChanged: (i) =>
+                        events.setRadius(EventProvider.radiusOptions[i!]),
+                  ),
+                ],
+              ),
+            ),
+          if (banner != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: ListTile(
+                shape: eventShape(context),
+                tileColor: Theme.of(context).colorScheme.tertiaryContainer,
+                leading: const Icon(Icons.location_off),
+                title: Text(banner),
+                trailing: TextButton(
+                  onPressed: blocked ? location.openSettings : location.refresh,
+                  child: Text(blocked ? 'Settings' : 'Try again'),
+                ),
+              ),
+            ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                if (!location.hasLocation) {
+                  location.refresh();
+                }
+                await events.load();
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                children: [
+                  if (events.loadProblem != null)
+                    Text(eventProblemText(events.loadProblem!)),
+                  if (events.isLoading && dayEvents.isEmpty)
+                    const Center(child: CircularProgressIndicator()),
+                  if (!events.isLoading && dayEvents.isEmpty)
+                    const Center(child: Text('No events on this day yet.')),
+                  for (final event in dayEvents) _eventTile(events, event),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One event as a rounded tile. Tapping it opens the details page.
+  Widget _eventTile(EventProvider events, Event event) {
+    final now = events.isHappeningNow(event) ? 'Happening now\n' : '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        key: ValueKey(event.id),
+        shape: eventShape(context),
+        tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
+        isThreeLine: true,
+        leading: Icon(eventTypeIcon(event.type)),
+        title: Text(
+          event.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '$now${eventWhen(context, event)}\n${event.placeName}\n'
+          '${eventDistance(events.distanceMilesTo(event))} · '
+          '${eventGoingText(event)}',
+        ),
+        trailing: _joinButton(events, event),
+        onTap: () => openEventPage(context, EventDetailsView(event: event)),
+      ),
+    );
+  }
+
+  /// A Join button, or text saying Hosting, Going, or Full.
+  Widget _joinButton(EventProvider events, Event event) {
+    if (events.isHost(event)) {
+      return const Text('Hosting');
+    }
+    if (events.myRsvp(event) == RsvpStatus.going) {
+      return const Text('Going');
+    }
+    if (events.isFull(event)) {
+      return const Text('Full');
+    }
+    return FilledButton.tonal(
+      key: Key('join_${event.id}'),
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final problem = await events.rsvp(event, RsvpStatus.going);
+        if (problem != null) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(eventProblemText(problem))),
+          );
+        }
+      },
+      child: const Text('Join'),
+    );
+  }
+}
