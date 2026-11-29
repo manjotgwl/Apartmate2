@@ -25,6 +25,7 @@ class ProfileRepository {
           'display_name': profile.displayName,
           'bio': profile.bio,
           'phone_number': profile.phoneNumber,
+          'interests': profile.interests,
         })
         .eq('id', profile.id);
   }

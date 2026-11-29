@@ -4,11 +4,14 @@ class Profile {
   final String bio;
   final String? phoneNumber;
 
+  final List<String> interests;
+
   const Profile({
     required this.id,
     required this.displayName,
     required this.bio,
     this.phoneNumber,
+    required this.interests,
   });
 
   factory Profile.fromJson(Map<String, dynamic> json) {
@@ -17,6 +20,7 @@ class Profile {
       displayName: json["display_name"] as String,
       bio: json['bio'] as String,
       phoneNumber: json['phone_number'] as String?,
+      interests: List<String>.from(json['interests'] ?? []),
     );
   }
 
@@ -26,6 +30,7 @@ class Profile {
       'display_name': displayName,
       'bio': bio,
       'phone_number': phoneNumber,
+      'interests': interests,
     };
   }
 }

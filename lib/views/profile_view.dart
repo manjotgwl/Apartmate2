@@ -3,6 +3,8 @@ import 'package:opendoor/models/profile.dart';
 import 'package:opendoor/providers/profile_provider.dart';
 import 'package:provider/provider.dart';
 
+import 'package:opendoor/models/interests.dart';
+
 import '../repositories/auth_repository.dart';
 
 class ProfileView extends StatefulWidget {
@@ -22,14 +24,16 @@ class _ProfileViewState extends State<ProfileView> {
   final _bioController = TextEditingController();
   final _phoneController = TextEditingController();
 
+  Set<String> _selectedInterests = {};
+
   bool _fieldsInitialized = false;
 
   @override
   void dispose() {
-    super.dispose();
     _displayNameController.dispose();
     _bioController.dispose();
     _phoneController.dispose();
+    super.dispose();
   }
 
   Future<void> _saveProfile() async {
@@ -53,6 +57,7 @@ class _ProfileViewState extends State<ProfileView> {
       displayName: _displayNameController.text.trim(),
       bio: _bioController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
+      interests: _selectedInterests.toList(),
     );
 
     await provider.updateProfile(updatedProfile);
@@ -64,7 +69,7 @@ class _ProfileViewState extends State<ProfileView> {
     // If no error message, then show success
     if (provider.errorMessage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile udpated successfully!')),
+        const SnackBar(content: Text('Profile updated successfully!')),
       );
     }
   }
@@ -113,7 +118,7 @@ class _ProfileViewState extends State<ProfileView> {
       _displayNameController.text = profile.displayName;
       _bioController.text = profile.bio;
       _phoneController.text = profile.phoneNumber ?? '';
-
+      _selectedInterests = profile.interests.toSet();
       _fieldsInitialized = true;
     }
 
@@ -198,6 +203,10 @@ class _ProfileViewState extends State<ProfileView> {
                   },
                 ),
 
+                const SizedBox(height: 24),
+
+                _buildInterestSelector(!provider.isLoading),
+
                 const SizedBox(height: 16),
 
                 if (provider.errorMessage != null)
@@ -228,6 +237,43 @@ class _ProfileViewState extends State<ProfileView> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildInterestSelector(bool enabled) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Interests', style: Theme.of(context).textTheme.titleMedium),
+
+        const SizedBox(height: 8),
+
+        const Text('Select interests to connect with similar people'),
+
+        const SizedBox(height: 12),
+
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: Interests.all.map((interest) {
+            return FilterChip(
+              label: Text(interest),
+              selected: _selectedInterests.contains(interest),
+              onSelected: enabled
+                  ? (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedInterests.add(interest);
+                        } else {
+                          _selectedInterests.remove(interest);
+                        }
+                      });
+                    }
+                  : null,
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }
