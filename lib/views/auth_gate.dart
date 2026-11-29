@@ -7,6 +7,7 @@ import 'login_view.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/profile_provider.dart';
+import '../providers/recommendation_provider.dart';
 import '../repositories/profile_repository.dart';
 import 'profile_view.dart';
 
@@ -27,13 +28,21 @@ class AuthGate extends StatelessWidget {
         }
 
         // key makes sure different users get different providers
-        return ChangeNotifierProvider(
+        return MultiProvider(
           key: ValueKey(user.id),
-          create: (_) =>
-
-              // create provider and instantly call loadProfile on it
-              ProfileProvider(ProfileRepository(Supabase.instance.client))
-                ..loadProfile(user.id),
+          providers: [
+            ChangeNotifierProvider(
+              create: (_) =>
+                  ProfileProvider(ProfileRepository(Supabase.instance.client))
+                    ..loadProfile(user.id),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => RecommendationProvider(
+                repository: ProfileRepository(Supabase.instance.client),
+                currentUserId: user.id,
+              ),
+            ),
+          ],
           child: ProfileView(authRepository: authRepository),
         );
       },
