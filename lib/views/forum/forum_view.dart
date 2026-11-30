@@ -59,6 +59,7 @@ class ForumView extends StatelessWidget {
       body: _buildBody(context, provider),
 
       floatingActionButton: FloatingActionButton.extended(
+                heroTag: 'newPostButton',
         onPressed: busy ? null : () => _openCreatePostView(context),
         label: const Text('New Post'),
         icon: const Icon(Icons.add),

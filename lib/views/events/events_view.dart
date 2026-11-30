@@ -36,6 +36,7 @@ class _EventsViewState extends State<EventsView> {
       appBar: AppBar(title: const Text('Events')),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('createEventButton'),
+                heroTag: 'createEventButton',
         elevation: 0,
         highlightElevation: 0,
         onPressed: () => openEventPage(context, const EventFormView()),
