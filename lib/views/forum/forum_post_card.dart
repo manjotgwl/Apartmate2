@@ -5,7 +5,7 @@ class ForumPostCard extends StatelessWidget {
   final ForumPost post;
   final VoidCallback onTap;
 
-  const new({super.key, required this.post, required this.onTap});
+  const ForumPostCard({super.key, required this.post, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -19,24 +19,22 @@ class ForumPostCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Chip(label: Text(post.type.name)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(post.category)),
-                ],
-              ),
+              Chip(label: Text(post.type.name)),
 
               const SizedBox(height: 8),
 
               Text(post.title, style: Theme.of(context).textTheme.titleLarge),
+
+              const SizedBox(height: 8),
+
+              Text('Contact: ${post.contact}'),
 
               const SizedBox(height: 12),
 
               Row(
                 children: [
                   Text(
-                    _formatAge(post.updatedAt),
+                    _formatAge(post.createdAt),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
 

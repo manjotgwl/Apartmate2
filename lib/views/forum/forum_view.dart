@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:opendoor/models/forum_post.dart';
 import 'package:opendoor/providers/forum_provider.dart';
 import 'package:opendoor/views/forum/create_post_view.dart';
-import 'package:opendoor/views/forum/forum_filters.dart';
 import 'package:opendoor/views/forum/forum_post_card.dart';
 import 'package:opendoor/views/forum/post_detail_view.dart';
 import 'package:provider/provider.dart';
@@ -57,15 +56,7 @@ class ForumView extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          const ForumFilters(),
-
-          const Divider(height: 1),
-
-          Expanded(child: _buildBody(context, provider)),
-        ],
-      ),
+      body: _buildBody(context, provider),
 
       floatingActionButton: FloatingActionButton.extended(
         onPressed: busy ? null : () => _openCreatePostView(context),
@@ -80,13 +71,13 @@ class ForumView extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final posts = provider.filteredPosts;
+    final posts = provider.posts;
 
     return RefreshIndicator(
       onRefresh: provider.loadPosts,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 100),
+        padding: const EdgeInsets.only(top: 8, bottom: 100),
         children: [
           if (provider.errorMessage != null)
             Padding(
@@ -98,13 +89,11 @@ class ForumView extends StatelessWidget {
             ),
 
           if (posts.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(32),
+            const Padding(
+              padding: EdgeInsets.all(32),
               child: Center(
                 child: Text(
-                  provider.posts.isEmpty
-                      ? "50,000 people used to live here now it's a ghost town"
-                      : "No posts matched your filter, adjust filter and try again",
+                  "50,000 people used to live here now it's a ghost town",
                   textAlign: TextAlign.center,
                 ),
               ),

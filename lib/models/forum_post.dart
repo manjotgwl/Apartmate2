@@ -8,7 +8,10 @@ class ForumPost {
   final String title; // forum post title
   final String description; // description of post
   final PostType type; // type of post (offer or request)
-  final String category; // category of post (user decides)
+
+  /// How readers can reach the poster outside the app, such as a phone
+  /// number or an apartment number.
+  final String contact;
   final PostStatus status; // status of post (open/reserved/closed)
   final DateTime createdAt; // time of creation
   final DateTime updatedAt; // time of last update
@@ -20,7 +23,7 @@ class ForumPost {
     required this.title,
     required this.description,
     required this.type,
-    required this.category,
+    required this.contact,
     required this.status,
     required this.createdAt,
     required this.updatedAt,
@@ -34,7 +37,7 @@ class ForumPost {
       title: json['title'] as String,
       description: json['description'] as String,
       type: PostType.values.byName(json['type'] as String),
-      category: json['category'] as String,
+      contact: json['contact'] as String? ?? '',
       status: PostStatus.values.byName(json['status'] as String),
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
@@ -49,7 +52,7 @@ class ForumPost {
       'title': title,
       'description': description,
       'type': type.name,
-      'category': category,
+      'contact': contact,
       'status': status.name,
       'created_at': createdAt
           .toUtc()

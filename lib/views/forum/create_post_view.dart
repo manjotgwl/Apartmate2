@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:opendoor/models/post_categories.dart';
 import 'package:opendoor/models/post_type.dart';
 import 'package:opendoor/providers/forum_provider.dart';
 import 'package:provider/provider.dart';
@@ -16,17 +15,19 @@ class _CreatePostViewState extends State<CreatePostView> {
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _contactController = TextEditingController();
 
   PostType _type = PostType.request;
-  String? _category;
 
   static const int titleCharLimit = 199;
   static const int descriptionCharLimit = 2000;
+  static const int contactCharLimit = 100;
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _contactController.dispose();
     super.dispose();
   }
 
@@ -41,7 +42,7 @@ class _CreatePostViewState extends State<CreatePostView> {
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       type: _type,
-      category: _category!,
+      contact: _contactController.text.trim(),
     );
 
     if (!mounted) {
@@ -146,28 +147,18 @@ class _CreatePostViewState extends State<CreatePostView> {
 
                 const SizedBox(height: 16),
 
-                DropdownButtonFormField<String>(
-                  initialValue: _category,
+                TextFormField(
+                  key: const Key('contactField'),
+                  controller: _contactController,
+                  enabled: !busy,
+                  maxLength: contactCharLimit,
                   decoration: const InputDecoration(
-                    labelText: 'Category',
+                    labelText: 'Contact me',
                     border: OutlineInputBorder(),
                   ),
-                  items: PostCategories.all.map((category) {
-                    return DropdownMenuItem(
-                      value: category,
-                      child: Text(category),
-                    );
-                  }).toList(),
-                  onChanged: busy
-                      ? null
-                      : (category) {
-                          setState(() {
-                            _category = category;
-                          });
-                        },
                   validator: (value) {
-                    if (value == null) {
-                      return 'Select a category';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Enter how people can contact you';
                     }
 
                     return null;

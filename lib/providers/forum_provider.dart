@@ -3,22 +3,17 @@ import 'package:opendoor/models/forum_post.dart';
 import 'package:opendoor/models/post_type.dart';
 import 'package:opendoor/repositories/forum_repository.dart';
 
-// Handles fetching, filtering, updating, creating and delete forum posts
-// from the database. Notifies listening widgets when data changes and when
-// signals when a rebuild is needed.
+// Handles fetching, creating and resolving forum posts from the database.
+// Notifies listening widgets when data changes and when a rebuild is needed.
 class ForumProvider extends ChangeNotifier {
   final ForumRepository _repository; // forum_posts table
 
   List<ForumPost> _posts = []; // local copy of posts
+
   bool _isLoading = false; // flag to signal when posts are loading
   bool _isChanging =
       false; // flag to signal when the current posts list is changing
   String? _errorMessage;
-
-  // fields for filtering posts
-  // if a filter is null, allow anything
-  PostType? _typeFilter;
-  String? _categoryFilter;
 
   bool _disposed =
       false; // flag to keep track of whether or not this provider has been
@@ -32,20 +27,6 @@ class ForumProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isChanging => _isChanging;
   String? get errorMessage => _errorMessage;
-  PostType? get typeFilter => _typeFilter;
-  String? get categoryFilter => _categoryFilter;
-
-  // Returns a list of filtered posts, filtered by either type and or category
-  List<ForumPost> get filteredPosts {
-    return _posts.where((post) {
-      final matchesType = _typeFilter == null || post.type == _typeFilter;
-
-      final matchesCategory =
-          _categoryFilter == null || post.category == _categoryFilter;
-
-      return matchesType && matchesCategory;
-    }).toList();
-  }
 
   @override
   void dispose() {
@@ -65,25 +46,7 @@ class ForumProvider extends ChangeNotifier {
     return await _repository.getPostsByUser(id);
   }
 
-  // setters for filters
-  void setTypeFilter(PostType? type) {
-    _typeFilter = type;
-    _notify();
-  }
-
-  void setCategoryFilter(String? category) {
-    _categoryFilter = category;
-    _notify();
-  }
-
-  void clearFilters() {
-    _typeFilter = null;
-    _categoryFilter = null;
-    _notify();
-  }
-
-  // Loads all active posts (which post is 'active' is decided by constants in
-  // forum_repository.dart)
+  /// Loads every open post, newest first.
   Future<void> loadPosts() async {
     if (isChanging || isLoading) {
       return;
@@ -103,13 +66,19 @@ class ForumProvider extends ChangeNotifier {
     }
   }
 
-  // Creates a post, returns a boolean representing whether or not the creation
-  // was a success.
+  /// Creates a post and puts it at the top of the forum.
+  ///
+  /// params:
+  /// - title: the post title
+  /// - description: what the poster needs or is offering
+  /// - type: offer or request
+  /// - contact: how readers can reach the poster outside the app
+  /// returns: whether it was saved
   Future<bool> createPost({
     required String title,
     required String description,
     required PostType type,
-    required String category,
+    required String contact,
   }) async {
     if (isChanging || isLoading) {
       return false;
@@ -124,8 +93,9 @@ class ForumProvider extends ChangeNotifier {
         title: title,
         description: description,
         type: type,
-        category: category,
+        contact: contact,
       );
+
       _posts.insert(0, post);
       return true;
     } catch (e) {
@@ -137,9 +107,12 @@ class ForumProvider extends ChangeNotifier {
     }
   }
 
-  // Updates a post, checks the database against the passed in post's id and
-  // updates the rows that matched. Returns a bool indicating success.
-  Future<bool> updatePost(ForumPost post) async {
+  /// Marks the author's post resolved and takes it off the forum.
+  ///
+  /// params:
+  /// - post: the post to resolve
+  /// returns: whether it worked
+  Future<bool> resolvePost(ForumPost post) async {
     if (isChanging || isLoading) {
       return false;
     }
@@ -149,35 +122,11 @@ class ForumProvider extends ChangeNotifier {
     _notify();
 
     try {
-      final ForumPost returnedPost = await _repository.updatePost(post);
-      _posts.removeWhere((elem) => elem.id == post.id);
-      _posts.insert(0, returnedPost);
-      return true;
-    } catch (e) {
-      _errorMessage = 'failed to update post, please try again';
-      return false;
-    } finally {
-      _isChanging = false;
-      _notify();
-    }
-  }
-
-  // Deletes a given post, returns a boolean indicating success.
-  Future<bool> deletePost(ForumPost post) async {
-    if (isChanging || isLoading) {
-      return false;
-    }
-
-    _isChanging = true;
-    _errorMessage = null;
-    _notify();
-
-    try {
-      await _repository.deletePost(post.id);
+      await _repository.resolvePost(post.id);
       _posts.removeWhere((elem) => elem.id == post.id);
       return true;
     } catch (e) {
-      _errorMessage = 'failed to delete post';
+      _errorMessage = 'failed to resolve post';
       return false;
     } finally {
       _isChanging = false;

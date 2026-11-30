@@ -7,17 +7,22 @@ class PostDetailView extends StatelessWidget {
   final ForumPost post;
   final String currentUserId;
 
-  const new({super.key, required this.post, required this.currentUserId});
+  const PostDetailView({
+    super.key,
+    required this.post,
+    required this.currentUserId,
+  });
 
-  Future<void> _deletePost(BuildContext context) async {
+  /// Asks the author to confirm, then resolves the post and goes back.
+  Future<void> _resolvePost(BuildContext context) async {
     final provider = context.read<ForumProvider>();
 
-    final confirmed = await showDialog(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Are you sure you want to delete this post?'),
-          content: const Text('deletion cannot be undone'),
+          title: const Text('Mark this post resolved?'),
+          content: const Text('It will be removed from the forum.'),
           actions: [
             TextButton(
               onPressed: () {
@@ -25,12 +30,12 @@ class PostDetailView extends StatelessWidget {
               },
               child: const Text('Cancel'),
             ),
-
             FilledButton(
+              key: const Key('confirmResolveButton'),
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              child: const Text('Delete'),
+              child: const Text('Resolve'),
             ),
           ],
         );
@@ -41,7 +46,7 @@ class PostDetailView extends StatelessWidget {
       return;
     }
 
-    final success = await provider.deletePost(post);
+    final success = await provider.resolvePost(post);
 
     if (!context.mounted) {
       return;
@@ -52,7 +57,7 @@ class PostDetailView extends StatelessWidget {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(provider.errorMessage ?? 'failed to delete post'),
+          content: Text(provider.errorMessage ?? 'failed to resolve post'),
         ),
       );
     }
@@ -61,50 +66,57 @@ class PostDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ForumProvider>();
-
     final isOwner = post.authorId == currentUserId;
     final busy = provider.isChanging || provider.isLoading;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Post Details'),
-        actions: [
-          if (isOwner && post.status.name == 'open')
-            IconButton(
-              tooltip: 'Delete Post',
-              onPressed: busy ? null : () => _deletePost(context),
-              icon: const Icon(Icons.delete_outline),
-            ),
-        ],
-      ),
-
+      appBar: AppBar(title: const Text('Post Details')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 8,
-                children: [
-                  Chip(label: Text(post.type.name)),
-                  Chip(label: Text(post.category)),
-                  Chip(label: Text(post.status.name)),
-                ],
-              ),
+              Chip(label: Text(post.type.name)),
 
               const SizedBox(height: 16),
 
-              Text(post.title, style: Theme.of(context).textTheme.bodyLarge),
+              Text(post.title, style: Theme.of(context).textTheme.titleLarge),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
 
               Text(
                 post.description,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
 
-              if (isOwner) const Text('You created this post'),
+              const SizedBox(height: 24),
+
+              Text('Contact', style: Theme.of(context).textTheme.titleMedium),
+
+              const SizedBox(height: 4),
+
+              SelectableText(
+                post.contact,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+
+              if (isOwner) ...[
+                const SizedBox(height: 32),
+
+                const Text('You created this post'),
+
+                const SizedBox(height: 8),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const Key('resolvePostButton'),
+                    onPressed: busy ? null : () => _resolvePost(context),
+                    child: const Text('Mark resolved'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
