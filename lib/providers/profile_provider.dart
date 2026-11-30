@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:opendoor/models/profile.dart';
 import 'package:opendoor/repositories/profile_repository.dart';
@@ -48,6 +50,37 @@ class ProfileProvider extends ChangeNotifier {
       _profile = profile;
     } catch (e) {
       _errorMessage = 'Failed to update profile';
+    } finally {
+      _isLoading = false;
+      _notify();
+    }
+  }
+
+  /// Uploads a new profile picture and shows it right away.
+  ///
+  /// params:
+  /// - bytes: the picture the user picked
+  Future<void> changeAvatar(Uint8List bytes) async {
+    final current = _profile;
+    if (current == null) {
+      return;
+    }
+    _isLoading = true;
+    _errorMessage = null;
+    _notify();
+
+    try {
+      final url = await _repository.uploadAvatar(current.id, bytes);
+      _profile = Profile(
+        id: current.id,
+        displayName: current.displayName,
+        bio: current.bio,
+        phoneNumber: current.phoneNumber,
+        interests: current.interests,
+        avatarUrl: url,
+      );
+    } catch (e) {
+      _errorMessage = 'Failed to update profile picture';
     } finally {
       _isLoading = false;
       _notify();

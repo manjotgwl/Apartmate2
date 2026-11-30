@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:opendoor/providers/event_provider.dart';
 import 'package:opendoor/providers/forum_provider.dart';
 import 'package:opendoor/providers/location_provider.dart';
+import 'package:opendoor/providers/profile_provider.dart';
+import 'package:opendoor/providers/recommendation_provider.dart';
 import 'package:opendoor/repositories/auth_repository.dart';
 import 'package:opendoor/repositories/calendar_repository.dart';
 import 'package:opendoor/repositories/event_repository.dart';
 import 'package:opendoor/repositories/forum_repository.dart';
 import 'package:opendoor/repositories/location_repository.dart';
-import 'package:opendoor/views/forum/forum_view.dart';
+import 'package:opendoor/repositories/profile_repository.dart';
+import 'package:opendoor/views/tabs_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -37,10 +40,19 @@ class AuthGate extends StatelessWidget {
           providers: [
             ChangeNotifierProvider(
               create: (_) =>
-                  // uncomment to view forum page
-                  // create provider and instantly call loadProfile on it
                   ForumProvider(ForumRepository(Supabase.instance.client))
                     ..loadPosts(),
+            ),
+            ChangeNotifierProvider(
+              create: (_) =>
+                  ProfileProvider(ProfileRepository(Supabase.instance.client))
+                    ..loadProfile(user.id),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => RecommendationProvider(
+                repository: ProfileRepository(Supabase.instance.client),
+                currentUserId: user.id,
+              ),
             ),
             ChangeNotifierProvider(
               create: (_) => LocationProvider(LocationRepository()),
@@ -55,16 +67,10 @@ class AuthGate extends StatelessWidget {
               ),
             ),
           ],
-
-          // TODO (ALL): change from calling just one specific view to
-          // a HomeView with tabs for everything we have so far
-          child: ForumView(currentUserId: user.id),
-
-          // uncomment to view profile page
-          // ProfileProvider(ProfileRepository(Supabase.instance.client))
-          //     ..loadProfile,
-
-          // child: ProfileView(authRepository: authRepository),
+          child: TabsView(
+            authRepository: authRepository,
+            currentUserId: user.id,
+          ),
         );
       },
     );

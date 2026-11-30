@@ -4,6 +4,8 @@
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Open Door uses your location to show how far away events are.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Open Door lets you choose a profile picture from your photos.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

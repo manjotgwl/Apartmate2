@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:opendoor/models/profile.dart';
 import 'package:opendoor/providers/profile_provider.dart';
 import 'package:provider/provider.dart';
@@ -58,6 +59,7 @@ class _ProfileViewState extends State<ProfileView> {
       bio: _bioController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
       interests: _selectedInterests.toList(),
+      avatarUrl: currentProfile.avatarUrl,
     );
 
     await provider.updateProfile(updatedProfile);
@@ -72,6 +74,22 @@ class _ProfileViewState extends State<ProfileView> {
         const SnackBar(content: Text('Profile updated successfully!')),
       );
     }
+  }
+
+  /// Lets the user pick a photo from their phone, shrinks it, and
+  /// uploads it as their profile picture.
+  Future<void> _pickPhoto() async {
+    final provider = context.read<ProfileProvider>();
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 80,
+    );
+    if (picked == null) {
+      return;
+    }
+    await provider.changeAvatar(await picked.readAsBytes());
   }
 
   @override
@@ -144,9 +162,21 @@ class _ProfileViewState extends State<ProfileView> {
             key: _formKey,
             child: Column(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 48,
-                  child: Icon(Icons.person, size: 48),
+                  backgroundImage: profile.avatarUrl == null
+                      ? null
+                      : NetworkImage(profile.avatarUrl!),
+                  child: profile.avatarUrl == null
+                      ? const Icon(Icons.person, size: 48)
+                      : null,
+                ),
+
+                TextButton.icon(
+                  key: const Key('changePhotoButton'),
+                  onPressed: provider.isLoading ? null : _pickPhoto,
+                  icon: const Icon(Icons.photo_camera),
+                  label: const Text('Change photo'),
                 ),
 
                 const SizedBox(height: 24),

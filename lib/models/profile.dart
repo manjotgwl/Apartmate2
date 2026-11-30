@@ -6,12 +6,16 @@ class Profile {
 
   final List<String> interests;
 
+  /// Link to the user's profile picture, or null if they haven't added one.
+  final String? avatarUrl;
+
   const Profile({
     required this.id,
     required this.displayName,
     required this.bio,
     this.phoneNumber,
     required this.interests,
+    this.avatarUrl,
   });
 
   factory Profile.fromJson(Map<String, dynamic> json) {
@@ -21,6 +25,7 @@ class Profile {
       bio: json['bio'] as String,
       phoneNumber: json['phone_number'] as String?,
       interests: List<String>.from(json['interests'] ?? []),
+      avatarUrl: json['avatar_url'] as String?,
     );
   }
 
@@ -31,6 +36,7 @@ class Profile {
       'bio': bio,
       'phone_number': phoneNumber,
       'interests': interests,
+      'avatar_url': avatarUrl,
     };
   }
 }
