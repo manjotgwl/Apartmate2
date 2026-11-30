@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/models/event.dart';
 import 'package:opendoor/models/friend_status.dart';
+import 'package:opendoor/models/profile.dart';
 import 'package:opendoor/providers/event_provider.dart';
 import 'package:opendoor/providers/friend_provider.dart';
 import 'package:opendoor/providers/recommendation_provider.dart';
+import 'package:opendoor/views/app_logo.dart';
 import 'package:opendoor/views/events/event_details_view.dart';
 import 'package:opendoor/views/events/event_helpers.dart';
 import 'package:provider/provider.dart';
 
-/// Home feed with upcoming events and a horizontally swipeable people deck.
+/// Home feed with upcoming events and a swipeable deck of neighbors.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
@@ -17,9 +19,7 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  static const _purple = Color(0xFF370078);
-  static const _tan = Color(0xFFC0AD7E);
-  final _deckController = PageController(viewportFraction: 0.91);
+  final _deckController = PageController(viewportFraction: 0.88);
 
   @override
   void dispose() {
@@ -33,23 +33,15 @@ class _HomeViewState extends State<HomeView> {
     final events = context.watch<EventProvider>();
     final friends = context.watch<FriendProvider>();
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F3F7),
       appBar: AppBar(
-        centerTitle: true,
-        title: const Text(
-          'OpenDoor',
-          style: TextStyle(
-            color: _purple,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.3,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        elevation: 0,
+        title: const AppLogo(),
         actions: [
           IconButton(
             tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh, color: _purple),
+            icon: Icon(
+              Icons.refresh,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             onPressed: () {
               recommendations.load();
               events.load();
@@ -60,116 +52,180 @@ class _HomeViewState extends State<HomeView> {
       ),
       body: SafeArea(
         top: false,
-        child: _homeContent(recommendations, events.upcomingEvents, friends),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _heading('Upcoming events'),
+            SizedBox(height: 84, child: _eventsRow(events.upcomingEvents)),
+            const SizedBox(height: 12),
+            _heading(
+              'Meet your neighbors',
+              trailing: recommendations.recommendations.isEmpty
+                  ? null
+                  : '${recommendations.recommendations.length} people',
+            ),
+            Expanded(child: _peopleDeck(recommendations, friends)),
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _homeContent(
-    RecommendationProvider provider,
-    List<Event> upcoming,
-    FriendProvider friends,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(22, 20, 22, 12),
-          child: Text(
-            'Upcoming Events',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-          ),
-        ),
-        SizedBox(height: 116, child: _eventsRow(upcoming)),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
-          child: Row(
-            children: [
-              const Text(
-                'Meet your neighbors',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+  /// A section heading, with optional gray text on the right.
+  Widget _heading(String text, {String? trailing}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: scheme.onSurface,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
               ),
-              const Spacer(),
-              if (provider.recommendations.isNotEmpty)
-                Text(
-                  '${provider.recommendations.length} people',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-                ),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(child: _peopleDeck(provider, friends)),
-        const SizedBox(height: 12),
-      ],
+          if (trailing != null)
+            Text(
+              trailing,
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+            ),
+        ],
+      ),
     );
   }
 
+  /// The upcoming events as a row of date tiles, or a note when there are
+  /// none.
   Widget _eventsRow(List<Event> upcoming) {
+    final scheme = Theme.of(context).colorScheme;
     if (upcoming.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-        scrollDirection: Axis.horizontal,
-        children: [
-          Container(
-            width: 260,
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: _tan.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              'No upcoming events yet',
-              style: TextStyle(color: Colors.brown.shade700),
-            ),
-          ),
-        ],
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.all(16),
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          'No upcoming events yet',
+          style: TextStyle(color: scheme.onPrimaryContainer),
+        ),
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       scrollDirection: Axis.horizontal,
       itemCount: upcoming.length,
-      separatorBuilder: (context, index) => const SizedBox(width: 12),
-      itemBuilder: (context, index) {
-        final event = upcoming[index];
-        return GestureDetector(
+      separatorBuilder: (context, index) => const SizedBox(width: 10),
+      itemBuilder: (context, index) => _dateTile(upcoming[index]),
+    );
+  }
+
+  /// One upcoming event: a date block, then the title, time, and place.
+  /// Tapping it opens the event's details.
+  Widget _dateTile(Event event) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(color: scheme.outlineVariant),
+    );
+    final month = MaterialLocalizations.of(context)
+        .formatShortMonthDay(event.startsAt)
+        .replaceAll(RegExp(r'[0-9]'), '')
+        .trim()
+        .toUpperCase();
+    return SizedBox(
+      width: 210,
+      child: Material(
+        color: scheme.surface,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
           onTap: () => openEventPage(context, EventDetailsView(event: event)),
-          child: Container(
-            width: 220,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: _tan,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
               children: [
-                Text(
-                  event.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                Container(
+                  width: 46,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        month,
+                        style: TextStyle(
+                          color: scheme.onPrimaryContainer,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        '${event.startsAt.day}',
+                        style: TextStyle(
+                          color: scheme.onPrimaryContainer,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${eventDayLabel(context, event.startsAt)}, '
-                  '${eventTime(context, event.startsAt)} · ${event.placeName}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        event.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        eventTime(context, event.startsAt),
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        event.placeName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
+  /// The deck of neighbor cards, or a message when there's no one to show.
   Widget _peopleDeck(RecommendationProvider provider, FriendProvider friends) {
+    final scheme = Theme.of(context).colorScheme;
     if (provider.isLoading && provider.recommendations.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -178,128 +234,163 @@ class _HomeViewState extends State<HomeView> {
         child: Text(
           provider.errorMessage ?? 'No recommendations yet. Check back soon!',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade700),
+          style: TextStyle(color: scheme.onSurfaceVariant),
         ),
       );
     }
     return PageView.builder(
       controller: _deckController,
       itemCount: provider.recommendations.length,
-      itemBuilder: (context, index) {
-        final profile = provider.recommendations[index];
-        final shared = provider.sharedInterests(profile);
-        final avatarUrl = profile.avatarUrl;
-        final friendStatus = friends.statusWith(profile.id);
-        final added =
-            friendStatus == FriendStatus.outgoing ||
-            friendStatus == FriendStatus.friends;
-        return Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Container(
-            decoration: BoxDecoration(
-              color: _purple,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircleAvatar(
-                        radius: 42,
-                        backgroundColor: _tan,
-                        backgroundImage: avatarUrl == null
-                            ? null
-                            : NetworkImage(avatarUrl),
-                        child: avatarUrl == null
-                            ? const Icon(Icons.person, size: 48, color: _purple)
-                            : null,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        profile.displayName,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (shared.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          child: Text(
-                            'You both like ${shared.join(', ')}',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white70),
-                          ),
-                        ),
-                      ],
-                      if (profile.bio.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          child: Text(
-                            profile.bio,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+      itemBuilder: (context, index) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: _profileCard(provider, friends, provider.recommendations[index]),
+      ),
+    );
+  }
+
+  /// One neighbor: photo, name, shared interests, bio, and the add friend
+  /// and skip buttons.
+  Widget _profileCard(
+    RecommendationProvider provider,
+    FriendProvider friends,
+    Profile profile,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final shared = provider.sharedInterests(profile);
+    final avatarUrl = profile.avatarUrl;
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 42,
+                backgroundColor: scheme.primaryContainer,
+                backgroundImage: avatarUrl == null
+                    ? null
+                    : NetworkImage(avatarUrl),
+                child: avatarUrl == null
+                    ? Icon(Icons.person, size: 44, color: scheme.primary)
+                    : null,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                profile.displayName,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
                 ),
-                Positioned(
-                  right: 20,
-                  bottom: 20,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FloatingActionButton.small(
-                        key: Key('addFriend_${profile.id}'),
-                        heroTag: 'like-${profile.id}',
-                        backgroundColor: _tan,
-                        foregroundColor: _purple,
-                        tooltip: switch (friendStatus) {
-                          FriendStatus.friends => 'Friends',
-                          FriendStatus.outgoing => 'Request sent',
-                          FriendStatus.incoming => 'Accept friend request',
-                          null => 'Add ${profile.displayName} as a friend',
-                        },
-                        onPressed: added || friends.isLoading
-                            ? null
-                            : () => friends.add(profile.id),
-                        child: Icon(
-                          added ? Icons.favorite : Icons.favorite_border,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      FloatingActionButton.small(
-                        heroTag: 'dismiss-${profile.id}',
-                        backgroundColor: _tan,
-                        foregroundColor: _purple,
-                        tooltip: 'Skip ${profile.displayName}',
-                        onPressed: () {
-                          provider.dismiss(profile.id);
-                          if (provider.recommendations.isNotEmpty &&
-                              _deckController.hasClients) {
-                            _deckController.jumpToPage(0);
-                          }
-                        },
-                        child: const Icon(Icons.arrow_forward),
-                      ),
-                    ],
-                  ),
+              ),
+              if (shared.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [for (final interest in shared) _chip(interest)],
                 ),
               ],
-            ),
+              if (profile.bio.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  profile.bio,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _friendButton(friends, profile),
+                  OutlinedButton(
+                    key: Key('skip_${profile.id}'),
+                    onPressed: () {
+                      provider.dismiss(profile.id);
+                      if (provider.recommendations.isNotEmpty &&
+                          _deckController.hasClients) {
+                        _deckController.jumpToPage(0);
+                      }
+                    },
+                    child: const Text('Skip'),
+                  ),
+                ],
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  /// A small rounded label for a shared interest.
+  Widget _chip(String text) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: scheme.onPrimaryContainer,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  /// Add friend, or accept their request, or a label once a request is
+  /// sent or they're already friends.
+  Widget _friendButton(FriendProvider friends, Profile profile) {
+    final scheme = Theme.of(context).colorScheme;
+    final status = friends.statusWith(profile.id);
+    if (status == FriendStatus.outgoing || status == FriendStatus.friends) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.favorite, size: 18, color: scheme.onPrimaryContainer),
+            const SizedBox(width: 6),
+            Text(
+              status == FriendStatus.friends ? 'Friends' : 'Request sent',
+              style: TextStyle(
+                color: scheme.onPrimaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return FilledButton.icon(
+      key: Key('addFriend_${profile.id}'),
+      onPressed: friends.isLoading ? null : () => friends.add(profile.id),
+      icon: const Icon(Icons.favorite_border),
+      label: Text(
+        status == FriendStatus.incoming ? 'Accept request' : 'Add friend',
+      ),
     );
   }
 }
