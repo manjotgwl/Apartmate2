@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/models/event.dart';
+import 'package:opendoor/models/friend_status.dart';
 import 'package:opendoor/providers/event_provider.dart';
+import 'package:opendoor/providers/friend_provider.dart';
 import 'package:opendoor/providers/recommendation_provider.dart';
 import 'package:opendoor/views/events/event_details_view.dart';
 import 'package:opendoor/views/events/event_helpers.dart';
@@ -29,6 +31,7 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     final recommendations = context.watch<RecommendationProvider>();
     final events = context.watch<EventProvider>();
+    final friends = context.watch<FriendProvider>();
     return Scaffold(
       backgroundColor: const Color(0xFFF4F3F7),
       appBar: AppBar(
@@ -50,18 +53,23 @@ class _HomeViewState extends State<HomeView> {
             onPressed: () {
               recommendations.load();
               events.load();
+              friends.load();
             },
           ),
         ],
       ),
       body: SafeArea(
         top: false,
-        child: _homeContent(recommendations, events.upcomingEvents),
+        child: _homeContent(recommendations, events.upcomingEvents, friends),
       ),
     );
   }
 
-  Widget _homeContent(RecommendationProvider provider, List<Event> upcoming) {
+  Widget _homeContent(
+    RecommendationProvider provider,
+    List<Event> upcoming,
+    FriendProvider friends,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -92,7 +100,7 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
         const SizedBox(height: 10),
-        Expanded(child: _peopleDeck(provider)),
+        Expanded(child: _peopleDeck(provider, friends)),
         const SizedBox(height: 12),
       ],
     );
@@ -161,7 +169,7 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _peopleDeck(RecommendationProvider provider) {
+  Widget _peopleDeck(RecommendationProvider provider, FriendProvider friends) {
     if (provider.isLoading && provider.recommendations.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -181,6 +189,10 @@ class _HomeViewState extends State<HomeView> {
         final profile = provider.recommendations[index];
         final shared = provider.sharedInterests(profile);
         final avatarUrl = profile.avatarUrl;
+        final friendStatus = friends.statusWith(profile.id);
+        final added =
+            friendStatus == FriendStatus.outgoing ||
+            friendStatus == FriendStatus.friends;
         return Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Container(
@@ -248,12 +260,22 @@ class _HomeViewState extends State<HomeView> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       FloatingActionButton.small(
+                        key: Key('addFriend_${profile.id}'),
                         heroTag: 'like-${profile.id}',
                         backgroundColor: _tan,
                         foregroundColor: _purple,
-                        tooltip: 'Like ${profile.displayName}',
-                        onPressed: () {},
-                        child: const Icon(Icons.favorite_border),
+                        tooltip: switch (friendStatus) {
+                          FriendStatus.friends => 'Friends',
+                          FriendStatus.outgoing => 'Request sent',
+                          FriendStatus.incoming => 'Accept friend request',
+                          null => 'Add ${profile.displayName} as a friend',
+                        },
+                        onPressed: added || friends.isLoading
+                            ? null
+                            : () => friends.add(profile.id),
+                        child: Icon(
+                          added ? Icons.favorite : Icons.favorite_border,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       FloatingActionButton.small(

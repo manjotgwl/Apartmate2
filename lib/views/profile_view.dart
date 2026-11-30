@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:opendoor/models/profile.dart';
 import 'package:opendoor/providers/profile_provider.dart';
+import 'package:opendoor/views/friends_section.dart';
 import 'package:provider/provider.dart';
 
 import 'package:opendoor/models/interests.dart';
@@ -262,6 +263,10 @@ class _ProfileViewState extends State<ProfileView> {
                         : const Text('Save Profile'),
                   ),
                 ),
+
+                const SizedBox(height: 32),
+
+                const FriendsSection(),
               ],
             ),
           ),

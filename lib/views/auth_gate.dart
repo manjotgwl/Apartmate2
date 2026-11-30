@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/providers/event_provider.dart';
 import 'package:opendoor/providers/forum_provider.dart';
+import 'package:opendoor/providers/friend_provider.dart';
 import 'package:opendoor/providers/location_provider.dart';
 import 'package:opendoor/providers/profile_provider.dart';
 import 'package:opendoor/providers/recommendation_provider.dart';
@@ -8,6 +9,7 @@ import 'package:opendoor/repositories/auth_repository.dart';
 import 'package:opendoor/repositories/calendar_repository.dart';
 import 'package:opendoor/repositories/event_repository.dart';
 import 'package:opendoor/repositories/forum_repository.dart';
+import 'package:opendoor/repositories/friend_repository.dart';
 import 'package:opendoor/repositories/location_repository.dart';
 import 'package:opendoor/repositories/profile_repository.dart';
 import 'package:opendoor/views/tabs_view.dart';
@@ -51,6 +53,12 @@ class AuthGate extends StatelessWidget {
             ChangeNotifierProvider(
               create: (_) => RecommendationProvider(
                 repository: ProfileRepository(Supabase.instance.client),
+                currentUserId: user.id,
+              ),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => FriendProvider(
+                repository: FriendRepository(Supabase.instance.client),
                 currentUserId: user.id,
               ),
             ),
