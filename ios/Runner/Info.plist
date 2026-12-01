@@ -73,6 +73,8 @@
 	<key>GIDClientID</key>
 	<string>148582994494-t5t6hpprub8s96dnunkg8vlnb2hadi68.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>OpenDoor uses your location to connect you with nearby community members.</string>
 	<array>
 		<dict>
 			<key>CFBundleTypeRole</key>
