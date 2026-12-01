@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
 import 'package:opendoor/models/profile.dart';
+import 'package:opendoor/providers/locale_provider.dart';
 import 'package:opendoor/providers/profile_provider.dart';
 import 'package:opendoor/views/friends_section.dart';
 import 'package:provider/provider.dart';
@@ -39,6 +42,7 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Future<void> _saveProfile() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -70,10 +74,9 @@ class _ProfileViewState extends State<ProfileView> {
     }
 
     // If no error message, then show success
-    if (provider.errorMessage == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully!')),
-      );
+    if (provider.error == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
     }
   }
 
@@ -95,20 +98,25 @@ class _ProfileViewState extends State<ProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final provider = context.watch<ProfileProvider>(); // access provider and subscribe to notifications (rebuild view if profile changes)
     final profile = provider.profile;
 
     // If profile not fetched, show blank profile page and a button to retry loading the profile
     if (profile == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('My Profile')),
+        appBar: AppBar(title: Text(l10n.myProfile)),
         body: Center(
           child: provider.isLoading
               ? const CircularProgressIndicator()
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(provider.errorMessage ?? 'Profile not available'),
+                    Text(
+                      provider.error == null
+                          ? l10n.profileNotAvailable
+                          : profileProblemText(l10n, provider.error!),
+                    ),
                     TextButton(
                       onPressed: () {
                         final user = widget.authRepository.currentUser;
@@ -117,14 +125,16 @@ class _ProfileViewState extends State<ProfileView> {
                           provider.loadProfile(user.id);
                         }
                       },
-                      child: const Text('Retry'),
+                      child: Text(l10n.retry),
                     ),
                     TextButton(
                       onPressed: () async {
                         await widget.authRepository.signOut();
                       },
-                      child: const Text('Sign out'),
+                      child: Text(l10n.signOut),
                     ),
+                    const SizedBox(height: 24),
+                    _languageSelector(l10n),
                   ],
                 ),
         ),
@@ -143,10 +153,10 @@ class _ProfileViewState extends State<ProfileView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Profile'),
+        title: Text(l10n.myProfile),
         actions: [
           IconButton(
-            tooltip: 'Sign Out',
+            tooltip: l10n.signOut,
             icon: const Icon(Icons.logout),
             onPressed: provider.isLoading
                 ? null
@@ -177,7 +187,7 @@ class _ProfileViewState extends State<ProfileView> {
                   key: const Key('changePhotoButton'),
                   onPressed: provider.isLoading ? null : _pickPhoto,
                   icon: const Icon(Icons.photo_camera),
-                  label: const Text('Change photo'),
+                  label: Text(l10n.changePhoto),
                 ),
 
                 const SizedBox(height: 24),
@@ -185,13 +195,13 @@ class _ProfileViewState extends State<ProfileView> {
                 TextFormField(
                   controller: _displayNameController,
                   enabled: !provider.isLoading,
-                  decoration: const InputDecoration(
-                    labelText: 'Display Name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.displayName,
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter your display name';
+                      return l10n.enterDisplayName;
                     }
 
                     return null;
@@ -204,10 +214,10 @@ class _ProfileViewState extends State<ProfileView> {
                   controller: _bioController,
                   enabled: !provider.isLoading,
                   maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Bio',
+                  decoration: InputDecoration(
+                    labelText: l10n.bio,
                     alignLabelWithHint: true,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
 
@@ -217,17 +227,17 @@ class _ProfileViewState extends State<ProfileView> {
                   controller: _phoneController,
                   enabled: !provider.isLoading,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone Number',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.phoneNumber,
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter your phone number';
+                      return l10n.enterPhoneNumber;
                     }
 
                     if (!RegExp(r'^\+[1-9]\d{1,14}$').hasMatch(value.trim())) {
-                      return 'Enter a phone number with country code';
+                      return l10n.phoneCountryCode;
                     }
 
                     return null;
@@ -240,9 +250,9 @@ class _ProfileViewState extends State<ProfileView> {
 
                 const SizedBox(height: 16),
 
-                if (provider.errorMessage != null)
+                if (provider.error != null)
                   Text(
-                    provider.errorMessage!,
+                    profileProblemText(l10n, provider.error!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -260,9 +270,13 @@ class _ProfileViewState extends State<ProfileView> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Save Profile'),
+                        : Text(l10n.saveProfile),
                   ),
                 ),
+
+                const SizedBox(height: 32),
+
+                _languageSelector(l10n),
 
                 const SizedBox(height: 32),
 
@@ -275,15 +289,46 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _buildInterestSelector(bool enabled) {
+  Widget _languageSelector(AppLocalizations l10n) {
+    final localeProvider = context.watch<LocaleProvider>();
+    final selected = localeProvider.locale?.languageCode ?? 'system';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Interests', style: Theme.of(context).textTheme.titleMedium),
+        Text(l10n.appLanguage, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: selected,
+          decoration: InputDecoration(
+            labelText: l10n.language,
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            DropdownMenuItem(value: 'system', child: Text(l10n.systemDefault)),
+            DropdownMenuItem(value: 'en', child: Text(l10n.english)),
+            DropdownMenuItem(value: 'es', child: Text(l10n.spanish)),
+          ],
+          onChanged: (value) {
+            final locale = value == null || value == 'system'
+                ? null
+                : Locale(value);
+            localeProvider.setLocale(locale);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInterestSelector(bool enabled) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.interests, style: Theme.of(context).textTheme.titleMedium),
 
         const SizedBox(height: 8),
 
-        const Text('Select interests to connect with similar people'),
+        Text(l10n.selectInterests),
 
         const SizedBox(height: 12),
 

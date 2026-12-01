@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:opendoor/models/friend.dart';
+import 'package:opendoor/models/friend_problem.dart';
 import 'package:opendoor/models/friend_status.dart';
 import 'package:opendoor/repositories/friend_repository.dart';
 
@@ -13,7 +14,7 @@ class FriendProvider extends ChangeNotifier {
 
   List<Friend> _people = [];
   bool _isLoading = false;
-  String? _errorMessage;
+  FriendProblem? _error;
   bool _disposed = false;
 
   /// Creates the provider and loads the user's requests and friends.
@@ -29,7 +30,7 @@ class FriendProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   /// Why the last action failed, or null if it worked.
-  String? get errorMessage => _errorMessage;
+  FriendProblem? get error => _error;
 
   /// Requests other people sent the user.
   List<Friend> get requests => _withStatus(FriendStatus.incoming);
@@ -57,7 +58,7 @@ class FriendProvider extends ChangeNotifier {
   Future<void> load() async {
     await _run(() async {
       _people = await _repository.fetchAll(currentUserId);
-    }, 'Could not load friends.');
+    }, FriendProblem.loadFailed);
   }
 
   /// Adds someone as a friend from Home. If they already sent the user
@@ -69,10 +70,7 @@ class FriendProvider extends ChangeNotifier {
     if (statusWith(userId) == FriendStatus.incoming) {
       return accept(userId);
     }
-    await _run(
-      () => _repository.sendRequest(userId),
-      'Could not send the request.',
-    );
+    await _run(() => _repository.sendRequest(userId), FriendProblem.sendFailed);
     await load();
   }
 
@@ -83,7 +81,7 @@ class FriendProvider extends ChangeNotifier {
   Future<void> accept(String userId) async {
     await _run(
       () => _repository.accept(userId, currentUserId),
-      'Could not accept the request.',
+      FriendProblem.acceptFailed,
     );
     await load();
   }
@@ -95,7 +93,7 @@ class FriendProvider extends ChangeNotifier {
   Future<void> deny(String userId) async {
     await _run(
       () => _repository.deny(userId, currentUserId),
-      'Could not deny the request.',
+      FriendProblem.denyFailed,
     );
     await load();
   }
@@ -109,14 +107,17 @@ class FriendProvider extends ChangeNotifier {
   List<Friend> _withStatus(FriendStatus status) =>
       _people.where((person) => person.status == status).toList();
 
-  Future<void> _run(Future<void> Function() action, String failure) async {
+  Future<void> _run(
+    Future<void> Function() action,
+    FriendProblem failure,
+  ) async {
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
     try {
       await action();
     } catch (_) {
-      _errorMessage = failure;
+      _error = failure;
     } finally {
       _isLoading = false;
       _notify();

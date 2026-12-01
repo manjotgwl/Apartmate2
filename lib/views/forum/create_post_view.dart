@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
 import 'package:opendoor/models/post_type.dart';
 import 'package:opendoor/providers/forum_provider.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +34,7 @@ class _CreatePostViewState extends State<CreatePostView> {
   }
 
   Future<void> _submitPost() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -54,7 +57,11 @@ class _CreatePostViewState extends State<CreatePostView> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(provider.errorMessage ?? 'unable to create post'),
+          content: Text(
+            provider.error == null
+                ? l10n.unableToCreatePost
+                : forumProblemText(l10n, provider.error!),
+          ),
         ),
       );
     }
@@ -62,11 +69,12 @@ class _CreatePostViewState extends State<CreatePostView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final provider = context.watch<ForumProvider>();
     final busy = provider.isChanging || provider.isLoading;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Post')),
+      appBar: AppBar(title: Text(l10n.createPost)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -75,22 +83,21 @@ class _CreatePostViewState extends State<CreatePostView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Post Type'),
+                Text(l10n.postType),
 
                 const SizedBox(height: 8),
 
                 SegmentedButton<PostType>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: PostType.offer,
-                      label: Text('Offer'),
-                      icon: Icon(Icons.volunteer_activism),
+                      label: Text(l10n.offer),
+                      icon: const Icon(Icons.volunteer_activism),
                     ),
-
                     ButtonSegment(
                       value: PostType.request,
-                      label: Text('Request'),
-                      icon: Icon(Icons.front_hand),
+                      label: Text(l10n.request),
+                      icon: const Icon(Icons.front_hand),
                     ),
                   ],
 
@@ -110,13 +117,13 @@ class _CreatePostViewState extends State<CreatePostView> {
                   controller: _titleController,
                   enabled: !busy,
                   maxLength: titleCharLimit,
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.title,
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter a title';
+                      return l10n.enterTitle;
                     }
 
                     return null;
@@ -130,15 +137,15 @@ class _CreatePostViewState extends State<CreatePostView> {
                   enabled: !busy,
                   maxLines: 5,
                   maxLength: descriptionCharLimit,
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.description,
+                    border: const OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
 
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter a description';
+                      return l10n.enterDescription;
                     }
 
                     return null;
@@ -152,13 +159,13 @@ class _CreatePostViewState extends State<CreatePostView> {
                   controller: _contactController,
                   enabled: !busy,
                   maxLength: contactCharLimit,
-                  decoration: const InputDecoration(
-                    labelText: 'Contact me',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.contactMe,
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter how people can contact you';
+                      return l10n.enterContact;
                     }
 
                     return null;
@@ -173,7 +180,7 @@ class _CreatePostViewState extends State<CreatePostView> {
                     onPressed: busy ? null : _submitPost,
                     child: provider.isChanging
                         ? const CircularProgressIndicator()
-                        : const Text('Publish Post'),
+                        : Text(l10n.publishPost),
                   ),
                 ),
               ],

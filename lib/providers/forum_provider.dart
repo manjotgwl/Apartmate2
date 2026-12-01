@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:opendoor/models/forum_post.dart';
+import 'package:opendoor/models/forum_problem.dart';
 import 'package:opendoor/models/post_type.dart';
 import 'package:opendoor/repositories/forum_repository.dart';
 
@@ -13,7 +14,7 @@ class ForumProvider extends ChangeNotifier {
   bool _isLoading = false; // flag to signal when posts are loading
   bool _isChanging =
       false; // flag to signal when the current posts list is changing
-  String? _errorMessage;
+  ForumProblem? _error;
 
   bool _disposed =
       false; // flag to keep track of whether or not this provider has been
@@ -26,7 +27,7 @@ class ForumProvider extends ChangeNotifier {
   List<ForumPost> get posts => List.unmodifiable(_posts);
   bool get isLoading => _isLoading;
   bool get isChanging => _isChanging;
-  String? get errorMessage => _errorMessage;
+  ForumProblem? get error => _error;
 
   @override
   void dispose() {
@@ -53,13 +54,13 @@ class ForumProvider extends ChangeNotifier {
     }
 
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
 
     try {
       _posts = await _repository.getActivePosts();
     } catch (e) {
-      _errorMessage = "failed to load active posts";
+      _error = ForumProblem.loadFailed;
     } finally {
       _isLoading = false;
       _notify();
@@ -85,7 +86,7 @@ class ForumProvider extends ChangeNotifier {
     }
 
     _isChanging = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
 
     try {
@@ -99,7 +100,7 @@ class ForumProvider extends ChangeNotifier {
       _posts.insert(0, post);
       return true;
     } catch (e) {
-      _errorMessage = 'failed to create post, please try again';
+      _error = ForumProblem.createFailed;
       return false;
     } finally {
       _isChanging = false;
@@ -118,7 +119,7 @@ class ForumProvider extends ChangeNotifier {
     }
 
     _isChanging = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
 
     try {
@@ -126,7 +127,7 @@ class ForumProvider extends ChangeNotifier {
       _posts.removeWhere((elem) => elem.id == post.id);
       return true;
     } catch (e) {
-      _errorMessage = 'failed to resolve post';
+      _error = ForumProblem.resolveFailed;
       return false;
     } finally {
       _isChanging = false;

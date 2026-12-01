@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/models/event.dart';
 import 'package:opendoor/models/event_form_issue.dart';
 import 'package:opendoor/models/event_type.dart';
@@ -61,6 +62,7 @@ class _EventFormViewState extends State<EventFormView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final going = widget.existing?.goingCount ?? 0;
     final fewest = going > EventProvider.minPeople
         ? going
@@ -68,7 +70,9 @@ class _EventFormViewState extends State<EventFormView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existing == null ? 'Create event' : 'Edit event'),
+        title: Text(
+          widget.existing == null ? l10n.createEvent : l10n.editEvent,
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -76,13 +80,13 @@ class _EventFormViewState extends State<EventFormView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
           children: [
-            _textField('title', 'Title', _title, _titleUndo, 60),
+            _textField('title', l10n.title, _title, _titleUndo, 60),
             DropdownButtonFormField<EventType>(
               key: const Key('eventTypeDropdown'),
               initialValue: _type,
-              decoration: const InputDecoration(
-                labelText: 'Type',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.type,
+                border: const OutlineInputBorder(),
               ),
               items: [
                 for (final type in EventType.values)
@@ -92,7 +96,13 @@ class _EventFormViewState extends State<EventFormView> {
                       spacing: 8,
                       children: [
                         Icon(eventTypeIcon(type), size: 20),
-                        Text(type.name),
+                        Text(switch (type) {
+                          EventType.coffee => l10n.eventTypeCoffee,
+                          EventType.study => l10n.eventTypeStudy,
+                          EventType.food => l10n.eventTypeFood,
+                          EventType.errand => l10n.eventTypeErrand,
+                          EventType.other => l10n.eventTypeOther,
+                        }),
                       ],
                     ),
                   ),
@@ -101,34 +111,34 @@ class _EventFormViewState extends State<EventFormView> {
             ),
             _pickerTile(
               Icons.calendar_today,
-              'Date',
+              l10n.date,
               eventDayLabel(context, _startsAt),
               _pickDate,
             ),
             _pickerTile(
               Icons.schedule,
-              'Starts',
+              l10n.starts,
               eventTime(context, _startsAt),
               () => _pickTime(start: true),
             ),
             _pickerTile(
               Icons.schedule,
-              'Ends',
+              l10n.ends,
               eventTime(context, _endsAt),
               () => _pickTime(start: false),
             ),
             TextField(
               key: const Key('event_place_field'),
               controller: _place,
-              decoration: const InputDecoration(
-                labelText: 'Where',
-                helperText: 'Pick a public spot, like a cafe or library.',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.where,
+                helperText: l10n.placeHelper,
+                border: const OutlineInputBorder(),
               ),
             ),
             _textField(
               'details',
-              'Details (optional)',
+              l10n.detailsOptional,
               _details,
               _detailsUndo,
               300,
@@ -136,9 +146,9 @@ class _EventFormViewState extends State<EventFormView> {
             DropdownButtonFormField<int>(
               key: const Key('maxPeopleDropdown'),
               initialValue: _maxPeople,
-              decoration: const InputDecoration(
-                labelText: 'Max people',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.maxPeople,
+                border: const OutlineInputBorder(),
               ),
               items: [
                 for (var n = fewest; n <= EventProvider.maxPeopleLimit; n++)
@@ -148,13 +158,13 @@ class _EventFormViewState extends State<EventFormView> {
             ),
             for (final issue in _issues)
               Text(
-                eventFormIssueText(issue),
+                eventFormIssueText(l10n, issue),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             FilledButton(
               key: const Key('saveEventButton'),
               onPressed: _saving ? null : _save,
-              child: Text(widget.existing == null ? 'Create' : 'Save'),
+              child: Text(widget.existing == null ? l10n.create : l10n.save),
             ),
           ],
         ),
@@ -186,13 +196,21 @@ class _EventFormViewState extends State<EventFormView> {
         ),
         IconButton(
           key: Key('undo_$name'),
-          tooltip: 'Undo $name',
+          tooltip: AppLocalizations.of(context)!.undoField(
+            name == 'title'
+                ? AppLocalizations.of(context)!.fieldTitle
+                : AppLocalizations.of(context)!.fieldDetails,
+          ),
           onPressed: undo.undo,
           icon: const Icon(Icons.undo),
         ),
         IconButton(
           key: Key('redo_$name'),
-          tooltip: 'Redo $name',
+          tooltip: AppLocalizations.of(context)!.redoField(
+            name == 'title'
+                ? AppLocalizations.of(context)!.fieldTitle
+                : AppLocalizations.of(context)!.fieldDetails,
+          ),
           onPressed: undo.redo,
           icon: const Icon(Icons.redo),
         ),
@@ -304,7 +322,9 @@ class _EventFormViewState extends State<EventFormView> {
     }
     if (spot == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text(eventPlaceNotFoundText)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.couldNotFindPlace),
+        ),
       );
       setState(() => _saving = false);
       return;
@@ -341,7 +361,11 @@ class _EventFormViewState extends State<EventFormView> {
     setState(() => _saving = false);
     messenger.showSnackBar(
       SnackBar(
-        content: Text(problem == null ? 'Saved.' : eventProblemText(problem)),
+        content: Text(
+          problem == null
+              ? AppLocalizations.of(context)!.saved
+              : eventProblemText(AppLocalizations.of(context)!, problem),
+        ),
       ),
     );
     if (problem == null) {

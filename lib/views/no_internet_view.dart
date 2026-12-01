@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 
 // Return a collection of widgets that tells the user that they currently
 // do not have an internet connection and thus cannot use this app.
@@ -7,16 +8,20 @@ class NoInternetView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.wifi_off, size: 64),
             SizedBox(height: 16),
-            Text('No Internet Connection', style: TextStyle(fontSize: 22)),
+            Text(
+              l10n.noInternetConnection,
+              style: const TextStyle(fontSize: 22),
+            ),
             SizedBox(height: 8),
-            Text('Please connect to the internet.'),
+            Text(l10n.connectToInternet),
           ],
         ),
       ),

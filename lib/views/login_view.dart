@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/views/signup_view.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -35,6 +36,7 @@ class _LoginViewState extends State<LoginView> {
   }
 
   Future<void> _signIn() async {
+    final l10n = AppLocalizations.of(context)!;
     // stop sign in if a sign is already underway (via isLoading) or if the validators for all fields return
     // false (i.e. empty email/password, etc)
     if (_isLoading || !_formKey.currentState!.validate()) {
@@ -51,7 +53,7 @@ class _LoginViewState extends State<LoginView> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-    } on AuthException catch (e) {
+    } on AuthException {
       // when Authentication succeeds, AuthGate might have already removed LoginView from
       // the widget tree before signIn finishes, and setState on an inactive widget is
       // ane error
@@ -59,13 +61,13 @@ class _LoginViewState extends State<LoginView> {
       // True for the rest of the if (mounted) checks in this file as well
       if (mounted) {
         setState(() {
-          _errorMessage = e.message;
+          _errorMessage = l10n.authFailed;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = "Unknown error, try again";
+          _errorMessage = l10n.unknownErrorTryAgain;
         });
       }
     } finally {
@@ -80,8 +82,9 @@ class _LoginViewState extends State<LoginView> {
   // The widgets the are actually shown on the login page
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign In')),
+      appBar: AppBar(title: Text(l10n.signIn)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -94,14 +97,14 @@ class _LoginViewState extends State<LoginView> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.email,
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
                       // validate email
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter your email';
+                        return l10n.enterEmail;
                       }
                       return null;
                     },
@@ -113,7 +116,7 @@ class _LoginViewState extends State<LoginView> {
                     controller: _passwordController,
                     obscureText: _obscurePassword, // use field to hide password
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: l10n.password,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         // see: https://stackoverflow.com/questions/67881714/flutter-textformfield-obscure-password
@@ -131,7 +134,7 @@ class _LoginViewState extends State<LoginView> {
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter your password';
+                        return l10n.enterPassword;
                       }
                       return null;
                     },
@@ -161,7 +164,7 @@ class _LoginViewState extends State<LoginView> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Sign In'),
+                          : Text(l10n.signIn),
                     ),
                   ),
 
@@ -178,7 +181,7 @@ class _LoginViewState extends State<LoginView> {
                               ),
                             );
                           },
-                    child: const Text("Don't have an account yet? Sign up"),
+                    child: Text(l10n.dontHaveAccount),
                   ),
                 ],
               ),

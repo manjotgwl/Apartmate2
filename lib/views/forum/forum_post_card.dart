@@ -1,29 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/formatters.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/models/forum_post.dart';
 import 'package:opendoor/models/post_type.dart';
-
-/// How long ago a post was made, such as "5h ago".
-///
-/// params:
-/// - timestamp: when the post was made
-/// returns: a short age
-String formatPostAge(DateTime timestamp) {
-  final age = DateTime.now().difference(timestamp);
-
-  if (age.inDays > 0) {
-    return '${age.inDays}d ago';
-  }
-
-  if (age.inHours > 0) {
-    return '${age.inHours}h ago';
-  }
-
-  if (age.inMinutes > 0) {
-    return '${age.inMinutes}m ago';
-  }
-
-  return 'Just now';
-}
 
 /// A rounded label saying Request (apricot) or Offer (plum tint).
 class PostTypePill extends StatelessWidget {
@@ -35,6 +14,7 @@ class PostTypePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final request = type == PostType.request;
     return Container(
@@ -44,7 +24,7 @@ class PostTypePill extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        request ? 'Request' : 'Offer',
+        request ? l10n.request : l10n.offer,
         style: TextStyle(
           color: request ? scheme.onSecondary : scheme.onPrimaryContainer,
           fontSize: 12,
@@ -63,6 +43,7 @@ class ForumPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
@@ -86,7 +67,7 @@ class ForumPostCard extends StatelessWidget {
                     PostTypePill(type: post.type),
                     const Spacer(),
                     Text(
-                      formatPostAge(post.createdAt),
+                      formatPostAge(l10n, post.createdAt),
                       style: TextStyle(
                         color: scheme.onSurfaceVariant,
                         fontSize: 12,

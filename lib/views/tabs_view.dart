@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/repositories/auth_repository.dart';
 import 'package:opendoor/views/events/events_view.dart';
 import 'package:opendoor/views/forum/forum_view.dart';
@@ -31,6 +32,7 @@ class _TabsViewState extends State<TabsView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: IndexedStack(
         index: _index,
@@ -44,30 +46,30 @@ class _TabsViewState extends State<TabsView> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             key: Key('homeTab'),
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            label: l10n.home,
           ),
           NavigationDestination(
             key: Key('forumTab'),
             icon: Icon(Icons.forum_outlined),
             selectedIcon: Icon(Icons.forum),
-            label: 'Forum',
+            label: l10n.forum,
           ),
           NavigationDestination(
             key: Key('eventsTab'),
             icon: Icon(Icons.event_outlined),
             selectedIcon: Icon(Icons.event),
-            label: 'Events',
+            label: l10n.events,
           ),
           NavigationDestination(
             key: Key('profileTab'),
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Profile',
+            label: l10n.profile,
           ),
         ],
       ),

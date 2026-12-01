@@ -1,0 +1,243 @@
+{
+  "@@locale": "en",
+  "appName": "OpenDoor",
+  "language": "Language",
+  "systemDefault": "System default",
+  "english": "English",
+  "spanish": "Español",
+  "refresh": "Refresh",
+  "refreshFriends": "Refresh friends",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "email": "Email",
+  "password": "Password",
+  "phoneNumber": "Phone Number",
+  "confirmPassword": "Confirm Password",
+  "enterEmail": "Enter your email",
+  "enterPassword": "Enter your password",
+  "enterPhoneNumber": "Enter your phone number",
+  "phoneCountryCode": "Enter a phone number with country code",
+  "passwordMinLength": "Password must be at least 8 characters",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "unknownErrorTryAgain": "Unknown error, try again",
+  "dontHaveAccount": "Don't have an account yet? Sign up",
+  "checkEmailConfirmation": "Check your email to confirm your account.",
+  "noInternetConnection": "No Internet Connection",
+  "connectToInternet": "Please connect to the internet.",
+  "home": "Home",
+  "forum": "Forum",
+  "events": "Events",
+  "profile": "Profile",
+  "upcomingEvents": "Upcoming events",
+  "noUpcomingEvents": "No upcoming events yet",
+  "meetNeighbors": "Meet your neighbors",
+  "peopleCount": "{count, plural, =0{No people} =1{1 person} other{{count} people}}",
+  "@peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRecommendations": "No recommendations yet. Check back soon!",
+  "skip": "Skip",
+  "friends": "Friends",
+  "requestSent": "Request sent",
+  "acceptRequest": "Accept request",
+  "addFriend": "Add friend",
+  "neighbor": "Neighbor",
+  "requests": "Requests",
+  "noRequests": "No requests.",
+  "accept": "Accept",
+  "deny": "Deny",
+  "pending": "Pending",
+  "noPendingRequests": "No pending requests.",
+  "myFriends": "My friends",
+  "noFriends": "No friends yet. Tap the heart on Home to add people.",
+  "noPhoneNumber": "No phone number",
+  "myProfile": "My Profile",
+  "profileNotAvailable": "Profile not available",
+  "retry": "Retry",
+  "signOut": "Sign out",
+  "changePhoto": "Change photo",
+  "displayName": "Display Name",
+  "bio": "Bio",
+  "enterDisplayName": "Enter your display name",
+  "interests": "Interests",
+  "selectInterests": "Select interests to connect with similar people",
+  "saveProfile": "Save Profile",
+  "profileUpdated": "Profile updated successfully!",
+  "contact": "Contact",
+  "newPost": "New Post",
+  "createPost": "Create Post",
+  "postType": "Post Type",
+  "offer": "Offer",
+  "request": "Request",
+  "title": "Title",
+  "description": "Description",
+  "contactMe": "Contact me",
+  "enterTitle": "Enter a title",
+  "enterDescription": "Enter a description",
+  "enterContact": "Enter how people can contact you",
+  "publishPost": "Publish Post",
+  "unableToCreatePost": "Unable to create post.",
+  "emptyForum": "No posts yet. Start the conversation!",
+  "markPostResolved": "Mark this post resolved?",
+  "postRemovedFromForum": "It will be removed from the forum.",
+  "cancel": "Cancel",
+  "resolve": "Resolve",
+  "postDetails": "Post details",
+  "createdThisPost": "You created this post",
+  "markResolved": "Mark resolved",
+  "failedToResolvePost": "Unable to resolve post.",
+  "justNow": "Just now",
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createEvent": "Create event",
+  "editEvent": "Edit event",
+  "create": "Create",
+  "save": "Save",
+  "saved": "Saved.",
+  "type": "Type",
+  "date": "Date",
+  "starts": "Starts",
+  "ends": "Ends",
+  "where": "Where",
+  "placeHelper": "Pick a public spot, like a cafe or library.",
+  "detailsOptional": "Details (optional)",
+  "maxPeople": "Max people",
+  "undoField": "Undo {field}",
+  "@undoField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "redoField": "Redo {field}",
+  "@redoField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "distance": "Distance:",
+  "settings": "Settings",
+  "tryAgain": "Try again",
+  "noEventsThisDay": "No events on this day yet.",
+  "happeningNow": "Happening now",
+  "hosting": "Hosting",
+  "going": "Going",
+  "maybe": "Maybe",
+  "full": "Full",
+  "join": "Join",
+  "eventEnded": "This event has ended.",
+  "hostingGoing": "You're hosting, so you're going.",
+  "leaveEvent": "Leave event",
+  "addToCalendar": "Add to Google Calendar",
+  "addedToCalendar": "Added to Google Calendar.",
+  "cancelEvent": "Cancel event",
+  "eventCanceled": "Event canceled.",
+  "cancelEventForEveryone": "Cancel this event for everyone?",
+  "keepIt": "Keep it",
+  "noOneYet": "No one yet",
+  "eventTypeCoffee": "Coffee",
+  "eventTypeStudy": "Study",
+  "eventTypeFood": "Food",
+  "eventTypeErrand": "Errand",
+  "eventTypeOther": "Other",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "eventWhen": "{day}, {start} - {end}",
+  "distanceUnknown": "Distance unknown",
+  "distanceAway": "{miles} mi away",
+  "@distanceAway": {
+    "placeholders": {
+      "miles": {
+        "type": "double"
+      }
+    }
+  },
+  "eventGoing": "{going} of {max} going",
+  "@eventGoing": {
+    "placeholders": {
+      "going": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "anywhere": "Anywhere",
+  "radiusMiles": "{miles} mi",
+  "@radiusMiles": {
+    "placeholders": {
+      "miles": {
+        "type": "double"
+      }
+    }
+  },
+  "locationOff": "Location is off, so distances are hidden.",
+  "allowLocation": "Allow location to see distances.",
+  "locationBlocked": "Location is blocked in Settings.",
+  "locationFailed": "Couldn't find your location.",
+  "couldNotFindPlace": "Couldn't find that place. Try a fuller address or turn on location.",
+  "couldNotLoadEvents": "Couldn't load events.",
+  "eventFull": "This event is full.",
+  "eventHostCannotLeave": "Hosts can't leave their own event.",
+  "eventNotHost": "Only the host can change this event.",
+  "eventInvalidForm": "Fix the form first.",
+  "eventCalendarFailed": "Couldn't add it to Google Calendar.",
+  "eventSaveFailed": "Couldn't save. Check your connection.",
+  "addTitle": "Add a title.",
+  "titleTooLong": "The title is too long.",
+  "addWhere": "Add where it is.",
+  "detailsTooLong": "The details are too long.",
+  "startInFuture": "Pick a start time in the future.",
+  "startWithinDays": "Pick a day in the next 14 days.",
+  "endAfterStart": "End time must be after the start.",
+  "peopleRange": "Pick 2 to 20 people.",
+  "peopleAlreadyGoing": "More people are already going.",
+  "editTooltip": "Edit event",
+  "cancelTooltip": "Cancel event",
+  "eventGoingLabel": "Going",
+  "eventMaybeLabel": "Maybe",
+  "friendLoadFailed": "Could not load friends.",
+  "friendSendFailed": "Could not send the request.",
+  "friendAcceptFailed": "Could not accept the request.",
+  "friendDenyFailed": "Could not deny the request.",
+  "profileLoadFailed": "Could not load your profile.",
+  "profileUpdateFailed": "Could not update your profile.",
+  "avatarUpdateFailed": "Could not update your profile picture.",
+  "peopleLoadFailed": "Could not load people.",
+  "postsLoadFailed": "Could not load posts.",
+  "authFailed": "Unable to sign in. Please check your details and try again.",
+  "appLanguage": "App language",
+  "fieldTitle": "title",
+  "fieldDetails": "details",
+  "fieldContact": "contact"
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/models/event.dart';
 import 'package:opendoor/models/location_status.dart';
 import 'package:opendoor/models/rsvp_status.dart';
@@ -24,24 +25,25 @@ class _EventsViewState extends State<EventsView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final events = context.watch<EventProvider>();
     final location = context.watch<LocationProvider>();
     final dayEvents = events.eventsOn(events.days[_dayIndex]);
-    final banner = locationBannerText(location.status);
+    final banner = locationBannerText(context, location.status);
     final blocked =
         location.status == LocationStatus.serviceOff ||
         location.status == LocationStatus.deniedForever;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Events')),
+      appBar: AppBar(title: Text(l10n.events)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('createEventButton'),
-                heroTag: 'createEventButton',
+        heroTag: 'createEventButton',
         elevation: 0,
         highlightElevation: 0,
         onPressed: () => openEventPage(context, const EventFormView()),
         icon: const Icon(Icons.add),
-        label: const Text('Create'),
+        label: Text(l10n.create),
       ),
       body: Column(
         children: [
@@ -68,7 +70,7 @@ class _EventsViewState extends State<EventsView> {
                 spacing: 8,
                 children: [
                   const Icon(Icons.near_me, size: 18),
-                  const Text('Distance:'),
+                  Text(l10n.distance),
                   DropdownButton<int>(
                     key: const Key('radiusDropdown'),
                     value: EventProvider.radiusOptions.indexOf(
@@ -83,7 +85,10 @@ class _EventsViewState extends State<EventsView> {
                         DropdownMenuItem(
                           value: i,
                           child: Text(
-                            eventRadiusLabel(EventProvider.radiusOptions[i]),
+                            eventRadiusLabel(
+                              context,
+                              EventProvider.radiusOptions[i],
+                            ),
                           ),
                         ),
                     ],
@@ -103,7 +108,7 @@ class _EventsViewState extends State<EventsView> {
                 title: Text(banner),
                 trailing: TextButton(
                   onPressed: blocked ? location.openSettings : location.refresh,
-                  child: Text(blocked ? 'Settings' : 'Try again'),
+                  child: Text(blocked ? l10n.settings : l10n.tryAgain),
                 ),
               ),
             ),
@@ -120,11 +125,11 @@ class _EventsViewState extends State<EventsView> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
                   if (events.loadProblem != null)
-                    Text(eventProblemText(events.loadProblem!)),
+                    Text(eventProblemText(l10n, events.loadProblem!)),
                   if (events.isLoading && dayEvents.isEmpty)
                     const Center(child: CircularProgressIndicator()),
                   if (!events.isLoading && dayEvents.isEmpty)
-                    const Center(child: Text('No events on this day yet.')),
+                    Center(child: Text(l10n.noEventsThisDay)),
                   for (final event in dayEvents) _eventTile(events, event),
                 ],
               ),
@@ -137,7 +142,8 @@ class _EventsViewState extends State<EventsView> {
 
   /// One event as a rounded tile. Tapping it opens the details page.
   Widget _eventTile(EventProvider events, Event event) {
-    final now = events.isHappeningNow(event) ? 'Happening now\n' : '';
+    final l10n = AppLocalizations.of(context)!;
+    final now = events.isHappeningNow(event) ? '${l10n.happeningNow}\n' : '';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: ListTile(
@@ -152,8 +158,8 @@ class _EventsViewState extends State<EventsView> {
         ),
         subtitle: Text(
           '$now${eventWhen(context, event)}\n${event.placeName}\n'
-          '${eventDistance(events.distanceMilesTo(event))} · '
-          '${eventGoingText(event)}',
+          '${eventDistance(context, events.distanceMilesTo(event))} · '
+          '${eventGoingText(context, event)}',
         ),
         trailing: _joinButton(events, event),
         onTap: () => openEventPage(context, EventDetailsView(event: event)),
@@ -163,14 +169,15 @@ class _EventsViewState extends State<EventsView> {
 
   /// A Join button, or text saying Hosting, Going, or Full.
   Widget _joinButton(EventProvider events, Event event) {
+    final l10n = AppLocalizations.of(context)!;
     if (events.isHost(event)) {
-      return const Text('Hosting');
+      return Text(l10n.hosting);
     }
     if (events.myRsvp(event) == RsvpStatus.going) {
-      return const Text('Going');
+      return Text(l10n.going);
     }
     if (events.isFull(event)) {
-      return const Text('Full');
+      return Text(l10n.full);
     }
     return FilledButton.tonal(
       key: Key('join_${event.id}'),
@@ -179,11 +186,11 @@ class _EventsViewState extends State<EventsView> {
         final problem = await events.rsvp(event, RsvpStatus.going);
         if (problem != null) {
           messenger.showSnackBar(
-            SnackBar(content: Text(eventProblemText(problem))),
+            SnackBar(content: Text(eventProblemText(l10n, problem))),
           );
         }
       },
-      child: const Text('Join'),
+      child: Text(l10n.join),
     );
   }
 }

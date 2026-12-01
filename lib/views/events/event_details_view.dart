@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
 import 'package:opendoor/models/event.dart';
 import 'package:opendoor/models/event_problem.dart';
 import 'package:opendoor/models/rsvp_status.dart';
@@ -31,6 +33,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final events = context.watch<EventProvider>();
     final event = _latest(events);
     final isHost = events.isHost(event);
@@ -45,7 +48,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
           if (isHost && !ended)
             IconButton(
               key: const Key('editEventButton'),
-              tooltip: 'Edit event',
+              tooltip: l10n.editTooltip,
               onPressed: () =>
                   openEventPage(context, EventFormView(existing: event)),
               icon: const Icon(Icons.edit),
@@ -53,7 +56,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
           if (isHost)
             IconButton(
               key: const Key('cancelEventButton'),
-              tooltip: 'Cancel event',
+              tooltip: l10n.cancelTooltip,
               onPressed: _busy ? null : () => _cancel(events, event),
               icon: const Icon(Icons.delete),
             ),
@@ -74,16 +77,16 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                     Icon(eventTypeIcon(event.type)),
                     Text(
                       events.isHappeningNow(event)
-                          ? '${event.type.name} · Happening now'
-                          : event.type.name,
+                          ? '${eventTypeLabel(l10n, event.type)} · ${l10n.happeningNow}'
+                          : eventTypeLabel(l10n, event.type),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 Text(eventWhen(context, event)),
                 Text(event.placeName),
-                Text(eventDistance(events.distanceMilesTo(event))),
-                Text(eventGoingText(event)),
+                Text(eventDistance(context, events.distanceMilesTo(event))),
+                Text(eventGoingText(context, event)),
               ],
             ),
           ),
@@ -92,8 +95,8 @@ class _EventDetailsViewState extends State<EventDetailsView> {
             eventBox(context, Text(event.details)),
           ],
           const SizedBox(height: 16),
-          if (ended) const Text('This event has ended.'),
-          if (isHost && !ended) const Text("You're hosting, so you're going."),
+          if (ended) Text(l10n.eventEnded),
+          if (isHost && !ended) Text(l10n.hostingGoing),
           if (!isHost && !ended)
             Row(
               spacing: 12,
@@ -110,7 +113,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
             TextButton(
               key: const Key('leaveEventButton'),
               onPressed: _busy ? null : () => _run(events.leave(event)),
-              child: const Text('Leave event'),
+              child: Text(l10n.leaveEvent),
             ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -119,10 +122,10 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                 ? null
                 : () => _run(
                     events.addToGoogleCalendar(event),
-                    success: 'Added to Google Calendar.',
+                    success: l10n.addedToCalendar,
                   ),
             icon: const Icon(Icons.event),
-            label: const Text('Add to Google Calendar'),
+            label: Text(l10n.addToCalendar),
           ),
           const SizedBox(height: 16),
           eventBox(
@@ -131,14 +134,14 @@ class _EventDetailsViewState extends State<EventDetailsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
-                const Text(
-                  'Going',
+                Text(
+                  l10n.eventGoingLabel,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(_names(events, event, RsvpStatus.going)),
                 const SizedBox(height: 6),
-                const Text(
-                  'Maybe',
+                Text(
+                  l10n.eventMaybeLabel,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(_names(events, event, RsvpStatus.maybe)),
@@ -170,12 +173,13 @@ class _EventDetailsViewState extends State<EventDetailsView> {
     RsvpStatus status,
     bool enabled,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final selected = events.myRsvp(event) == status;
     final onPressed = _busy || !enabled
         ? null
         : () =>
               _run(selected ? events.leave(event) : events.rsvp(event, status));
-    final label = Text(enabled ? status.name : 'full');
+    final label = Text(enabled ? rsvpLabel(l10n, status) : l10n.full);
     final key = Key('${status.name}Button');
     return selected
         ? FilledButton(key: key, onPressed: onPressed, child: label)
@@ -188,7 +192,9 @@ class _EventDetailsViewState extends State<EventDetailsView> {
       for (final person in events.attendeesFor(event.id))
         if (person.status == status) person.displayName,
     ];
-    return names.isEmpty ? 'no one yet' : names.join(', ');
+    return names.isEmpty
+        ? AppLocalizations.of(context)!.noOneYet
+        : names.join(', ');
   }
 
   /// Runs an event action, then shows what went wrong, or [success] if
@@ -198,12 +204,13 @@ class _EventDetailsViewState extends State<EventDetailsView> {
     String? success,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     final problem = await action;
     if (mounted) {
       setState(() => _busy = false);
     }
-    final text = problem == null ? success : eventProblemText(problem);
+    final text = problem == null ? success : eventProblemText(l10n, problem);
     if (text != null) {
       messenger.showSnackBar(SnackBar(content: Text(text)));
     }
@@ -213,19 +220,20 @@ class _EventDetailsViewState extends State<EventDetailsView> {
   /// Asks the host to confirm, then cancels the event and goes back.
   Future<void> _cancel(EventProvider events, Event event) async {
     final navigator = Navigator.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel this event for everyone?'),
+        title: Text(l10n.cancelEventForEveryone),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep it'),
+            child: Text(l10n.keepIt),
           ),
           TextButton(
             key: const Key('confirmCancelButton'),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Cancel event'),
+            child: Text(l10n.cancelEvent),
           ),
         ],
       ),
@@ -235,7 +243,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
     }
     final problem = await _run(
       events.cancelEvent(event),
-      success: 'Event canceled.',
+      success: l10n.eventCanceled,
     );
     if (problem == null) {
       navigator.pop();

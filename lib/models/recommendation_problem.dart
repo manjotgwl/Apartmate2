@@ -1,0 +1,1 @@
+enum RecommendationProblem { loadFailed }

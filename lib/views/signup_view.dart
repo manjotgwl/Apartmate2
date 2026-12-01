@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../repositories/auth_repository.dart';
@@ -37,6 +38,7 @@ class _SignupViewState extends State<SignupView> {
   }
 
   Future<void> _signUp() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_isLoading || !_formKey.currentState!.validate()) {
       return;
     }
@@ -60,15 +62,12 @@ class _SignupViewState extends State<SignupView> {
       }
 
       if (response.session == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Check your email to confirm your account.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.checkEmailConfirmation)));
       }
 
       Navigator.pop(context);
-    } on AuthException catch (e) {
+    } on AuthException {
       // when Authentication succeeds, AuthGate might have already removed current view from
       // the widget tree before signIn finishes, and setState on an inactive widget is
       // an error
@@ -76,13 +75,13 @@ class _SignupViewState extends State<SignupView> {
       // True for the rest of the if (mounted) checks in this file as well
       if (mounted) {
         setState(() {
-          _errorMessage = e.message;
+          _errorMessage = l10n.authFailed;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = "Unknown error, try again";
+          _errorMessage = l10n.unknownErrorTryAgain;
         });
       }
     } finally {
@@ -96,8 +95,9 @@ class _SignupViewState extends State<SignupView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign Up')),
+      appBar: AppBar(title: Text(l10n.signUp)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -110,14 +110,14 @@ class _SignupViewState extends State<SignupView> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.email,
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
                       // validate email
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter your email';
+                        return l10n.enterEmail;
                       }
                       return null;
                     },
@@ -128,20 +128,20 @@ class _SignupViewState extends State<SignupView> {
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneNumber,
                       hintText: '+12061234567',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
                       // validate phone number
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter your phone number';
+                        return l10n.enterPhoneNumber;
                       }
 
                       if (!RegExp(r'^\+[1-9]\d{1,14}$')
                           .hasMatch(value.trim())) {
-                        return 'Enter a phone number with country code';
+                        return l10n.phoneCountryCode;
                       }
 
                       return null;
@@ -154,7 +154,7 @@ class _SignupViewState extends State<SignupView> {
                     controller: _passwordController,
                     obscureText: _obscurePassword, // use field to hide password
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: l10n.password,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         // see: https://stackoverflow.com/questions/67881714/flutter-textformfield-obscure-password
@@ -172,11 +172,11 @@ class _SignupViewState extends State<SignupView> {
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter your password';
+                        return l10n.enterPassword;
                       }
 
                       if (value.length < 8) {
-                        return 'Password must be at least 8 characters';
+                        return l10n.passwordMinLength;
                       }
 
                       return null;
@@ -189,7 +189,7 @@ class _SignupViewState extends State<SignupView> {
                     controller: _confirmPasswordController,
                     obscureText: _obscurePassword, // use field to hide password
                     decoration: InputDecoration(
-                      labelText: 'Confirm Password',
+                      labelText: l10n.confirmPassword,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         // see: https://stackoverflow.com/questions/67881714/flutter-textformfield-obscure-password
@@ -207,7 +207,7 @@ class _SignupViewState extends State<SignupView> {
                     ),
                     validator: (value) {
                       if (value != _passwordController.text) {
-                        return 'Passwords do not match';
+                        return l10n.passwordsDoNotMatch;
                       }
                       return null;
                     },
@@ -235,7 +235,7 @@ class _SignupViewState extends State<SignupView> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Sign Up'),
+                          : Text(l10n.signUp),
                     ),
                   ),
                 ],

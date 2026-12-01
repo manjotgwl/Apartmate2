@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:opendoor/models/profile.dart';
+import 'package:opendoor/models/profile_problem.dart';
 import 'package:opendoor/repositories/profile_repository.dart';
 
 // Profile Provider that basically proxies the Methods found in
@@ -14,25 +15,25 @@ class ProfileProvider extends ChangeNotifier {
   bool _isLoading = false; // flag used to show that profile is
   // info is loading or not
   bool _disposed = false;
-  String? _errorMessage;
+  ProfileProblem? _error;
 
   ProfileProvider(this._repository);
 
   // getters
   Profile? get profile => _profile;
   bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
+  ProfileProblem? get error => _error;
 
   // tries to update the local profile to a profile with matching id from the remote db
   Future<void> loadProfile(String id) async {
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     _notify(); // must notify listeners here because we updated isLoading
 
     try {
       _profile = await _repository.getProfile(id);
     } catch (e) {
-      _errorMessage = 'Failed to load profile ($id)';
+      _error = ProfileProblem.loadFailed;
     } finally {
       _isLoading = false;
       _notify();
@@ -42,14 +43,14 @@ class ProfileProvider extends ChangeNotifier {
   // Update the profile stored both locally and in the db.
   Future<void> updateProfile(Profile profile) async {
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
 
     try {
       await _repository.updateProfile(profile);
       _profile = profile;
     } catch (e) {
-      _errorMessage = 'Failed to update profile';
+      _error = ProfileProblem.updateFailed;
     } finally {
       _isLoading = false;
       _notify();
@@ -66,7 +67,7 @@ class ProfileProvider extends ChangeNotifier {
       return;
     }
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
 
     try {
@@ -80,7 +81,7 @@ class ProfileProvider extends ChangeNotifier {
         avatarUrl: url,
       );
     } catch (e) {
-      _errorMessage = 'Failed to update profile picture';
+      _error = ProfileProblem.avatarFailed;
     } finally {
       _isLoading = false;
       _notify();

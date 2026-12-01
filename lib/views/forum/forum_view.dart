@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
 import 'package:opendoor/models/forum_post.dart';
 import 'package:opendoor/providers/forum_provider.dart';
 import 'package:opendoor/views/forum/create_post_view.dart';
@@ -42,15 +44,16 @@ class ForumView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ForumProvider>();
+    final l10n = AppLocalizations.of(context)!;
 
     final busy = provider.isLoading || provider.isChanging;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Forum'),
+        title: Text(l10n.forum),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             onPressed: busy ? null : () => provider.loadPosts(),
             icon: const Icon(Icons.refresh),
           ),
@@ -59,15 +62,16 @@ class ForumView extends StatelessWidget {
       body: _buildBody(context, provider),
 
       floatingActionButton: FloatingActionButton.extended(
-                heroTag: 'newPostButton',
+        heroTag: 'newPostButton',
         onPressed: busy ? null : () => _openCreatePostView(context),
-        label: const Text('New Post'),
+        label: Text(l10n.newPost),
         icon: const Icon(Icons.add),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, ForumProvider provider) {
+    final l10n = AppLocalizations.of(context)!;
     if (provider.isLoading && provider.posts.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -80,23 +84,20 @@ class ForumView extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(top: 8, bottom: 100),
         children: [
-          if (provider.errorMessage != null)
+          if (provider.error != null)
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                provider.errorMessage!,
+                forumProblemText(l10n, provider.error!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
 
           if (posts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
+            Padding(
+              padding: const EdgeInsets.all(32),
               child: Center(
-                child: Text(
-                  "50,000 people used to live here now it's a ghost town",
-                  textAlign: TextAlign.center,
-                ),
+                child: Text(l10n.emptyForum, textAlign: TextAlign.center),
               ),
             ),
 

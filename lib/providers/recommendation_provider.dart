@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:opendoor/models/profile.dart';
+import 'package:opendoor/models/recommendation_problem.dart';
 import 'package:opendoor/repositories/profile_repository.dart';
 
 /// Picks the people shown in the Home screen's "Meet your neighbors"
@@ -18,7 +19,7 @@ class RecommendationProvider extends ChangeNotifier {
   Set<String> _myInterests = {};
   final Set<String> _skippedIds = {};
   bool _isLoading = false;
-  String? _errorMessage;
+  RecommendationProblem? _error;
   bool _disposed = false;
 
   /// Creates the provider and loads the deck.
@@ -37,7 +38,7 @@ class RecommendationProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   /// Why the last load failed, or null if it worked.
-  String? get errorMessage => _errorMessage;
+  RecommendationProblem? get error => _error;
 
   /// Up to [maxShown] people the user hasn't skipped, most shared
   /// interests first.
@@ -54,7 +55,7 @@ class RecommendationProvider extends ChangeNotifier {
   /// them by shared interests, using names to break ties.
   Future<void> load() async {
     _isLoading = true;
-    _errorMessage = null;
+    _error = null;
     _notify();
     try {
       final me = await _repository.getProfile(currentUserId);
@@ -69,7 +70,7 @@ class RecommendationProvider extends ChangeNotifier {
       });
       _ranked = others;
     } catch (_) {
-      _errorMessage = 'Could not load people.';
+      _error = RecommendationProblem.loadFailed;
     } finally {
       _isLoading = false;
       _notify();

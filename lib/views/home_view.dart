@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
 import 'package:opendoor/models/event.dart';
 import 'package:opendoor/models/friend_status.dart';
 import 'package:opendoor/models/profile.dart';
@@ -29,6 +31,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final recommendations = context.watch<RecommendationProvider>();
     final events = context.watch<EventProvider>();
     final friends = context.watch<FriendProvider>();
@@ -37,7 +40,7 @@ class _HomeViewState extends State<HomeView> {
         title: const AppLogo(),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: Icon(
               Icons.refresh,
               color: Theme.of(context).colorScheme.primary,
@@ -55,14 +58,14 @@ class _HomeViewState extends State<HomeView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _heading('Upcoming events'),
+            _heading(l10n.upcomingEvents),
             SizedBox(height: 84, child: _eventsRow(events.upcomingEvents)),
             const SizedBox(height: 12),
             _heading(
-              'Meet your neighbors',
+              l10n.meetNeighbors,
               trailing: recommendations.recommendations.isEmpty
                   ? null
-                  : '${recommendations.recommendations.length} people',
+                  : l10n.peopleCount(recommendations.recommendations.length),
             ),
             Expanded(child: _peopleDeck(recommendations, friends)),
             const SizedBox(height: 12),
@@ -102,6 +105,7 @@ class _HomeViewState extends State<HomeView> {
   /// The upcoming events as a row of date tiles, or a note when there are
   /// none.
   Widget _eventsRow(List<Event> upcoming) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     if (upcoming.isEmpty) {
       return Container(
@@ -113,7 +117,7 @@ class _HomeViewState extends State<HomeView> {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          'No upcoming events yet',
+          l10n.noUpcomingEvents,
           style: TextStyle(color: scheme.onPrimaryContainer),
         ),
       );
@@ -225,6 +229,7 @@ class _HomeViewState extends State<HomeView> {
 
   /// The deck of neighbor cards, or a message when there's no one to show.
   Widget _peopleDeck(RecommendationProvider provider, FriendProvider friends) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     if (provider.isLoading && provider.recommendations.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -232,7 +237,9 @@ class _HomeViewState extends State<HomeView> {
     if (provider.recommendations.isEmpty) {
       return Center(
         child: Text(
-          provider.errorMessage ?? 'No recommendations yet. Check back soon!',
+          provider.error == null
+              ? l10n.noRecommendations
+              : recommendationProblemText(l10n, provider.error!),
           textAlign: TextAlign.center,
           style: TextStyle(color: scheme.onSurfaceVariant),
         ),
@@ -255,6 +262,7 @@ class _HomeViewState extends State<HomeView> {
     FriendProvider friends,
     Profile profile,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final shared = provider.sharedInterests(profile);
     final avatarUrl = profile.avatarUrl;
@@ -325,7 +333,7 @@ class _HomeViewState extends State<HomeView> {
                         _deckController.jumpToPage(0);
                       }
                     },
-                    child: const Text('Skip'),
+                    child: Text(l10n.skip),
                   ),
                 ],
               ),
@@ -359,6 +367,7 @@ class _HomeViewState extends State<HomeView> {
   /// Add friend, or accept their request, or a label once a request is
   /// sent or they're already friends.
   Widget _friendButton(FriendProvider friends, Profile profile) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final status = friends.statusWith(profile.id);
     if (status == FriendStatus.outgoing || status == FriendStatus.friends) {
@@ -374,7 +383,7 @@ class _HomeViewState extends State<HomeView> {
             Icon(Icons.favorite, size: 18, color: scheme.onPrimaryContainer),
             const SizedBox(width: 6),
             Text(
-              status == FriendStatus.friends ? 'Friends' : 'Request sent',
+              status == FriendStatus.friends ? l10n.friends : l10n.requestSent,
               style: TextStyle(
                 color: scheme.onPrimaryContainer,
                 fontWeight: FontWeight.w600,
@@ -389,7 +398,7 @@ class _HomeViewState extends State<HomeView> {
       onPressed: friends.isLoading ? null : () => friends.add(profile.id),
       icon: const Icon(Icons.favorite_border),
       label: Text(
-        status == FriendStatus.incoming ? 'Accept request' : 'Add friend',
+        status == FriendStatus.incoming ? l10n.acceptRequest : l10n.addFriend,
       ),
     );
   }

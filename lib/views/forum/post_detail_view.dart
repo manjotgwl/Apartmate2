@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
+import 'package:opendoor/l10n/formatters.dart';
 import 'package:opendoor/models/forum_post.dart';
 import 'package:opendoor/providers/forum_provider.dart';
 import 'package:opendoor/views/forum/forum_post_card.dart';
@@ -16,27 +19,28 @@ class PostDetailView extends StatelessWidget {
 
   /// Asks the author to confirm, then resolves the post and goes back.
   Future<void> _resolvePost(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final provider = context.read<ForumProvider>();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Mark this post resolved?'),
-          content: const Text('It will be removed from the forum.'),
+          title: Text(l10n.markPostResolved),
+          content: Text(l10n.postRemovedFromForum),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               key: const Key('confirmResolveButton'),
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              child: const Text('Resolve'),
+              child: Text(l10n.resolve),
             ),
           ],
         );
@@ -58,7 +62,11 @@ class PostDetailView extends StatelessWidget {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(provider.errorMessage ?? 'failed to resolve post'),
+          content: Text(
+            provider.error == null
+                ? l10n.failedToResolvePost
+                : forumProblemText(l10n, provider.error!),
+          ),
         ),
       );
     }
@@ -66,6 +74,7 @@ class PostDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final provider = context.watch<ForumProvider>();
     final scheme = Theme.of(context).colorScheme;
     final isOwner = post.authorId == currentUserId;
@@ -75,7 +84,7 @@ class PostDetailView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        title: const Text('Post details'),
+        title: Text(l10n.postDetails),
       ),
       body: ListView(
         children: [
@@ -101,7 +110,7 @@ class PostDetailView extends StatelessWidget {
                 const SizedBox(height: 4),
 
                 Text(
-                  formatPostAge(post.createdAt),
+                  formatPostAge(l10n, post.createdAt),
                   style: TextStyle(color: scheme.onPrimary, fontSize: 13),
                 ),
               ],
@@ -121,7 +130,7 @@ class PostDetailView extends StatelessWidget {
                 Divider(height: 32, color: scheme.outlineVariant),
 
                 Text(
-                  'Contact',
+                  l10n.contact,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     fontSize: 13,
@@ -160,7 +169,7 @@ class PostDetailView extends StatelessWidget {
                   const SizedBox(height: 28),
 
                   Text(
-                    'You created this post',
+                    l10n.createdThisPost,
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
 
@@ -171,7 +180,7 @@ class PostDetailView extends StatelessWidget {
                     child: FilledButton(
                       key: const Key('resolvePostButton'),
                       onPressed: busy ? null : () => _resolvePost(context),
-                      child: const Text('Mark resolved'),
+                      child: Text(l10n.markResolved),
                     ),
                   ),
                 ],
