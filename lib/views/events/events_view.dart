@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
-import 'package:opendoor/models/event.dart';
-import 'package:opendoor/models/location_status.dart';
-import 'package:opendoor/models/rsvp_status.dart';
-import 'package:opendoor/providers/event_provider.dart';
-import 'package:opendoor/providers/location_provider.dart';
+import 'package:opendoor/models/events/event.dart';
+import 'package:opendoor/models/location/location_status.dart';
+import 'package:opendoor/models/events/rsvp_status.dart';
+import 'package:opendoor/providers/events/event_provider.dart';
+import 'package:opendoor/providers/location/location_provider.dart';
 import 'package:opendoor/views/events/event_details_view.dart';
 import 'package:opendoor/views/events/event_form_view.dart';
 import 'package:opendoor/views/events/event_helpers.dart';

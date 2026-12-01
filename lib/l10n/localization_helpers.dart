@@ -1,10 +1,10 @@
 import 'package:opendoor/l10n/generated/app_localizations.dart';
-import 'package:opendoor/models/event_type.dart';
-import 'package:opendoor/models/friend_problem.dart';
-import 'package:opendoor/models/forum_problem.dart';
-import 'package:opendoor/models/profile_problem.dart';
-import 'package:opendoor/models/recommendation_problem.dart';
-import 'package:opendoor/models/rsvp_status.dart';
+import 'package:opendoor/models/events/event_type.dart';
+import 'package:opendoor/models/friends/friend_problem.dart';
+import 'package:opendoor/models/forum/forum_problem.dart';
+import 'package:opendoor/models/profile/profile_problem.dart';
+import 'package:opendoor/models/recommendation/recommendation_problem.dart';
+import 'package:opendoor/models/events/rsvp_status.dart';
 
 String eventTypeLabel(AppLocalizations l10n, EventType type) => switch (type) {
   EventType.coffee => l10n.eventTypeCoffee,

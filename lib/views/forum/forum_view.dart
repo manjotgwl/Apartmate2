@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/l10n/localization_helpers.dart';
-import 'package:opendoor/models/forum_post.dart';
-import 'package:opendoor/providers/forum_provider.dart';
+import 'package:opendoor/models/forum/forum_post.dart';
+import 'package:opendoor/providers/forum/forum_provider.dart';
 import 'package:opendoor/views/forum/create_post_view.dart';
 import 'package:opendoor/views/forum/forum_post_card.dart';
 import 'package:opendoor/views/forum/post_detail_view.dart';

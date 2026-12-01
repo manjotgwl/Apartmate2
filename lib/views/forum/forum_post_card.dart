@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/l10n/formatters.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
-import 'package:opendoor/models/forum_post.dart';
-import 'package:opendoor/models/post_type.dart';
+import 'package:opendoor/models/forum/forum_post.dart';
+import 'package:opendoor/models/forum/post_type.dart';
 
 /// A rounded label saying Request (apricot) or Offer (plum tint).
 class PostTypePill extends StatelessWidget {

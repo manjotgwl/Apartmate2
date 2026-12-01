@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
-import 'package:opendoor/providers/locale_provider.dart';
-import 'package:opendoor/views/connectivity_gate.dart';
+import 'package:opendoor/providers/shared/locale_provider.dart';
+import 'package:opendoor/views/connectivity/connectivity_gate.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

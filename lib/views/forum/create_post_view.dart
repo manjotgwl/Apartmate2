@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/l10n/localization_helpers.dart';
-import 'package:opendoor/models/post_type.dart';
-import 'package:opendoor/providers/forum_provider.dart';
+import 'package:opendoor/models/forum/post_type.dart';
+import 'package:opendoor/providers/forum/forum_provider.dart';
 import 'package:provider/provider.dart';
 
 class CreatePostView extends StatefulWidget {
