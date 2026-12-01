@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/views/auth/auth_gate.dart';
 import 'package:opendoor/repositories/auth/auth_repository.dart';
 import 'package:opendoor/views/connectivity/no_internet_view.dart';
@@ -22,8 +23,12 @@ class _ConnectivityGateState extends State<ConnectivityGate> {
       builder: (context, snapshot) {
         // empty snapshot for some reason so show loading
         if (!snapshot.hasData) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: AppLocalizations.of(context)!.loading,
+              ),
+            ),
           );
         }
 

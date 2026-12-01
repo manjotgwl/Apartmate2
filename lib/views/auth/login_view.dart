@@ -120,6 +120,9 @@ class _LoginViewState extends State<LoginView> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         // see: https://stackoverflow.com/questions/67881714/flutter-textformfield-obscure-password
+                        tooltip: _obscurePassword
+                            ? l10n.showPassword
+                            : l10n.hidePassword,
                         icon: Icon(
                           _obscurePassword
                               ? Icons.visibility
@@ -143,10 +146,13 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 16),
 
                   if (_errorMessage != null) // show error message if not empty
-                    Text(
-                      _errorMessage!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    Semantics(
+                      liveRegion: true, // announce the error when it appears
+                      child: Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
 
@@ -158,11 +164,14 @@ class _LoginViewState extends State<LoginView> {
                       onPressed: _isLoading ? null : _signIn, // hide sign in button in case sign in is already
                       // being processed and to avoid double sign in calls
                       child: _isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               // show a loading circle if sign is already being processed
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                semanticsLabel: l10n.loading,
+                              ),
                             )
                           : Text(l10n.signIn),
                     ),

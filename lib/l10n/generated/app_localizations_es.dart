@@ -585,4 +585,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldContact => 'contacto';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get loading => 'Cargando';
+
+  @override
+  String get yourProfilePhoto => 'Tu foto de perfil';
+
+  @override
+  String joinEventLabel(String title) {
+    return 'Unirse a $title';
+  }
+
+  @override
+  String acceptFriendLabel(String name) {
+    return 'Aceptar a $name';
+  }
+
+  @override
+  String denyFriendLabel(String name) {
+    return 'Rechazar a $name';
+  }
 }

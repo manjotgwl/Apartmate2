@@ -11,18 +11,24 @@ class NoInternetView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.wifi_off, size: 64),
-            SizedBox(height: 16),
-            Text(
-              l10n.noInternetConnection,
-              style: const TextStyle(fontSize: 22),
+        // Read the message as one block, and announce it when the screen appears.
+        child: MergeSemantics(
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.wifi_off, size: 64),
+                SizedBox(height: 16),
+                Text(
+                  l10n.noInternetConnection,
+                  style: const TextStyle(fontSize: 22),
+                ),
+                SizedBox(height: 8),
+                Text(l10n.connectToInternet),
+              ],
             ),
-            SizedBox(height: 8),
-            Text(l10n.connectToInternet),
-          ],
+          ),
         ),
       ),
     );

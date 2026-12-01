@@ -239,5 +239,33 @@
   "appLanguage": "App language",
   "fieldTitle": "title",
   "fieldDetails": "details",
-  "fieldContact": "contact"
+  "fieldContact": "contact",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "loading": "Loading",
+  "yourProfilePhoto": "Your profile photo",
+  "joinEventLabel": "Join {title}",
+  "@joinEventLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptFriendLabel": "Accept {name}",
+  "@acceptFriendLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "denyFriendLabel": "Deny {name}",
+  "@denyFriendLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

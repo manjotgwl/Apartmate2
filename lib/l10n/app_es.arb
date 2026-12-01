@@ -187,5 +187,12 @@
   "appLanguage": "Idioma de la aplicación",
   "fieldTitle": "título",
   "fieldDetails": "detalles",
-  "fieldContact": "contacto"
+  "fieldContact": "contacto",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "loading": "Cargando",
+  "yourProfilePhoto": "Tu foto de perfil",
+  "joinEventLabel": "Unirse a {title}",
+  "acceptFriendLabel": "Aceptar a {name}",
+  "denyFriendLabel": "Rechazar a {name}"
 }

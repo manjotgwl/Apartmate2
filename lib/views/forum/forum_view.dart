@@ -73,7 +73,9 @@ class ForumView extends StatelessWidget {
   Widget _buildBody(BuildContext context, ForumProvider provider) {
     final l10n = AppLocalizations.of(context)!;
     if (provider.isLoading && provider.posts.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(
+        child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+      );
     }
 
     final posts = provider.posts;
@@ -87,9 +89,12 @@ class ForumView extends StatelessWidget {
           if (provider.error != null)
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(
-                forumProblemText(l10n, provider.error!),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  forumProblemText(l10n, provider.error!),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
             ),
 

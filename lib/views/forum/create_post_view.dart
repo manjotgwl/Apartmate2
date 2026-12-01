@@ -179,7 +179,9 @@ class _CreatePostViewState extends State<CreatePostView> {
                   child: FilledButton(
                     onPressed: busy ? null : _submitPost,
                     child: provider.isChanging
-                        ? const CircularProgressIndicator()
+                        ? CircularProgressIndicator(
+                            semanticsLabel: l10n.loading,
+                          )
                         : Text(l10n.publishPost),
                   ),
                 ),

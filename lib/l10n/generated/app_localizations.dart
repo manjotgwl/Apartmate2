@@ -1141,6 +1141,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'contact'**
   String get fieldContact;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @yourProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile photo'**
+  String get yourProfilePhoto;
+
+  /// No description provided for @joinEventLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {title}'**
+  String joinEventLabel(String title);
+
+  /// No description provided for @acceptFriendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept {name}'**
+  String acceptFriendLabel(String name);
+
+  /// No description provided for @denyFriendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny {name}'**
+  String denyFriendLabel(String name);
 }
 
 class _AppLocalizationsDelegate

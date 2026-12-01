@@ -83,12 +83,15 @@ class _HomeViewState extends State<HomeView> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: scheme.onSurface,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+            child: Semantics(
+              header: true,
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -144,82 +147,92 @@ class _HomeViewState extends State<HomeView> {
         .replaceAll(RegExp(r'[0-9]'), '')
         .trim()
         .toUpperCase();
+    void open() => openEventPage(context, EventDetailsView(event: event));
     return SizedBox(
       width: 210,
-      child: Material(
-        color: scheme.surface,
-        shape: shape,
-        child: InkWell(
-          customBorder: shape,
-          onTap: () => openEventPage(context, EventDetailsView(event: event)),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
+      // One button that reads the whole event, not the loose month, day, title,
+      // time, and place.
+      child: Semantics(
+        button: true,
+        excludeSemantics: true,
+        label:
+            '${event.title}, ${eventWhen(context, event)}, ${event.placeName}',
+        onTap: open,
+        child: Material(
+          color: scheme.surface,
+          shape: shape,
+          child: InkWell(
+            customBorder: shape,
+            onTap: open,
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          month,
+                          style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${event.startsAt.day}',
+                          style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        month,
-                        style: TextStyle(
-                          color: scheme.onPrimaryContainer,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          event.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${event.startsAt.day}',
-                        style: TextStyle(
-                          color: scheme.onPrimaryContainer,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                        Text(
+                          eventTime(context, event.startsAt),
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                        Text(
+                          event.placeName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        event.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: scheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        eventTime(context, event.startsAt),
-                        style: TextStyle(
-                          color: scheme.onSurfaceVariant,
-                          fontSize: 12,
-                        ),
-                      ),
-                      Text(
-                        event.placeName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: scheme.onSurfaceVariant,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -232,7 +245,9 @@ class _HomeViewState extends State<HomeView> {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     if (provider.isLoading && provider.recommendations.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(
+        child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+      );
     }
     if (provider.recommendations.isEmpty) {
       return Center(
@@ -278,15 +293,18 @@ class _HomeViewState extends State<HomeView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircleAvatar(
-                radius: 42,
-                backgroundColor: scheme.primaryContainer,
-                backgroundImage: avatarUrl == null
-                    ? null
-                    : NetworkImage(avatarUrl),
-                child: avatarUrl == null
-                    ? Icon(Icons.person, size: 44, color: scheme.primary)
-                    : null,
+              // Decorative: the person's name is read right below.
+              ExcludeSemantics(
+                child: CircleAvatar(
+                  radius: 42,
+                  backgroundColor: scheme.primaryContainer,
+                  backgroundImage: avatarUrl == null
+                      ? null
+                      : NetworkImage(avatarUrl),
+                  child: avatarUrl == null
+                      ? Icon(Icons.person, size: 44, color: scheme.primary)
+                      : null,
+                ),
               ),
               const SizedBox(height: 10),
               Text(

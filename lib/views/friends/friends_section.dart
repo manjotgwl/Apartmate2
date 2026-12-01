@@ -24,9 +24,12 @@ class FriendsSection extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.friends,
-                  style: Theme.of(context).textTheme.titleMedium,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.friends,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
               ),
               IconButton(
@@ -51,17 +54,33 @@ class FriendsSection extends StatelessWidget {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextButton(
-                    key: Key('accept_${person.userId}'),
-                    onPressed: busy
-                        ? null
-                        : () => friends.accept(person.userId),
-                    child: Text(l10n.accept),
+                  Semantics(
+                    button: true,
+                    excludeSemantics: true,
+                    enabled: !busy,
+                    label: l10n.acceptFriendLabel(_nameOf(l10n, person)),
+                    onTap: busy ? null : () => friends.accept(person.userId),
+                    child: TextButton(
+                      key: Key('accept_${person.userId}'),
+                      onPressed: busy
+                          ? null
+                          : () => friends.accept(person.userId),
+                      child: Text(l10n.accept),
+                    ),
                   ),
-                  TextButton(
-                    key: Key('deny_${person.userId}'),
-                    onPressed: busy ? null : () => friends.deny(person.userId),
-                    child: Text(l10n.deny),
+                  Semantics(
+                    button: true,
+                    excludeSemantics: true,
+                    enabled: !busy,
+                    label: l10n.denyFriendLabel(_nameOf(l10n, person)),
+                    onTap: busy ? null : () => friends.deny(person.userId),
+                    child: TextButton(
+                      key: Key('deny_${person.userId}'),
+                      onPressed: busy
+                          ? null
+                          : () => friends.deny(person.userId),
+                      child: Text(l10n.deny),
+                    ),
                   ),
                 ],
               ),
@@ -83,11 +102,18 @@ class FriendsSection extends StatelessWidget {
     );
   }
 
+  /// A person's name, or "Neighbor" when they haven't set one.
+  String _nameOf(AppLocalizations l10n, Friend person) =>
+      person.displayName.isEmpty ? l10n.neighbor : person.displayName;
+
   /// A small bold heading above one of the lists.
   Widget _heading(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 4),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+      ),
     );
   }
 
@@ -102,9 +128,12 @@ class FriendsSection extends StatelessWidget {
     return ListTile(
       key: ValueKey('friend_${person.userId}'),
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
-        child: avatarUrl == null ? const Icon(Icons.person) : null,
+      // Decorative: the person's name is read as the title.
+      leading: ExcludeSemantics(
+        child: CircleAvatar(
+          backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
+          child: avatarUrl == null ? const Icon(Icons.person) : null,
+        ),
       ),
       title: Text(
         person.displayName.isEmpty

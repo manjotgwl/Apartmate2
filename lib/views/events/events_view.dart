@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/l10n/localization_helpers.dart';
 import 'package:opendoor/models/events/event.dart';
 import 'package:opendoor/models/location/location_status.dart';
 import 'package:opendoor/models/events/rsvp_status.dart';
@@ -127,7 +128,11 @@ class _EventsViewState extends State<EventsView> {
                   if (events.loadProblem != null)
                     Text(eventProblemText(l10n, events.loadProblem!)),
                   if (events.isLoading && dayEvents.isEmpty)
-                    const Center(child: CircularProgressIndicator()),
+                    Center(
+                      child: CircularProgressIndicator(
+                        semanticsLabel: l10n.loading,
+                      ),
+                    ),
                   if (!events.isLoading && dayEvents.isEmpty)
                     Center(child: Text(l10n.noEventsThisDay)),
                   for (final event in dayEvents) _eventTile(events, event),
@@ -151,7 +156,10 @@ class _EventsViewState extends State<EventsView> {
         shape: eventShape(context),
         tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
         isThreeLine: true,
-        leading: Icon(eventTypeIcon(event.type)),
+        leading: Icon(
+          eventTypeIcon(event.type),
+          semanticLabel: eventTypeLabel(l10n, event.type),
+        ),
         title: Text(
           event.title,
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -179,18 +187,27 @@ class _EventsViewState extends State<EventsView> {
     if (events.isFull(event)) {
       return Text(l10n.full);
     }
-    return FilledButton.tonal(
-      key: Key('join_${event.id}'),
-      onPressed: () async {
-        final messenger = ScaffoldMessenger.of(context);
-        final problem = await events.rsvp(event, RsvpStatus.going);
-        if (problem != null) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(eventProblemText(l10n, problem))),
-          );
-        }
-      },
-      child: Text(l10n.join),
+    Future<void> join() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final problem = await events.rsvp(event, RsvpStatus.going);
+      if (problem != null) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(eventProblemText(l10n, problem))),
+        );
+      }
+    }
+
+    // Every row says "Join", so name the event for screen readers.
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: l10n.joinEventLabel(event.title),
+      onTap: join,
+      child: FilledButton.tonal(
+        key: Key('join_${event.id}'),
+        onPressed: join,
+        child: Text(l10n.join),
+      ),
     );
   }
 }

@@ -108,7 +108,7 @@ class _ProfileViewState extends State<ProfileView> {
         appBar: AppBar(title: Text(l10n.myProfile)),
         body: Center(
           child: provider.isLoading
-              ? const CircularProgressIndicator()
+              ? CircularProgressIndicator(semanticsLabel: l10n.loading)
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -173,14 +173,19 @@ class _ProfileViewState extends State<ProfileView> {
             key: _formKey,
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 48,
-                  backgroundImage: profile.avatarUrl == null
-                      ? null
-                      : NetworkImage(profile.avatarUrl!),
-                  child: profile.avatarUrl == null
-                      ? const Icon(Icons.person, size: 48)
-                      : null,
+                Semantics(
+                  image: true,
+                  excludeSemantics: true,
+                  label: l10n.yourProfilePhoto,
+                  child: CircleAvatar(
+                    radius: 48,
+                    backgroundImage: profile.avatarUrl == null
+                        ? null
+                        : NetworkImage(profile.avatarUrl!),
+                    child: profile.avatarUrl == null
+                        ? const Icon(Icons.person, size: 48)
+                        : null,
+                  ),
                 ),
 
                 TextButton.icon(
@@ -265,10 +270,13 @@ class _ProfileViewState extends State<ProfileView> {
                   child: FilledButton(
                     onPressed: provider.isLoading ? null : _saveProfile,
                     child: provider.isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              semanticsLabel: l10n.loading,
+                            ),
                           )
                         : Text(l10n.saveProfile),
                   ),
@@ -295,7 +303,13 @@ class _ProfileViewState extends State<ProfileView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.appLanguage, style: Theme.of(context).textTheme.titleMedium),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.appLanguage,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: selected,
@@ -324,7 +338,13 @@ class _ProfileViewState extends State<ProfileView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.interests, style: Theme.of(context).textTheme.titleMedium),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.interests,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
 
         const SizedBox(height: 8),
 
