@@ -60,7 +60,8 @@ class LocationRepository {
         distanceFilter: updateDistanceMeters,
       ),
     ).map(
-      (position) => (latitude: position.latitude, longitude: position.longitude),
+      (position) =>
+          (latitude: position.latitude, longitude: position.longitude),
     );
   }
 
@@ -78,7 +79,10 @@ class LocationRepository {
     if (matches.isEmpty) {
       return null;
     }
-    return (latitude: matches.first.latitude, longitude: matches.first.longitude);
+    return (
+      latitude: matches.first.latitude,
+      longitude: matches.first.longitude,
+    );
   }
 
   /// Opens this app's page in the phone's Settings.

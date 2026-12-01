@@ -106,9 +106,11 @@ class FriendsSection extends StatelessWidget {
         backgroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
         child: avatarUrl == null ? const Icon(Icons.person) : null,
       ),
-      title: Text(person.displayName.isEmpty
-          ? AppLocalizations.of(context)!.neighbor
-          : person.displayName),
+      title: Text(
+        person.displayName.isEmpty
+            ? AppLocalizations.of(context)!.neighbor
+            : person.displayName,
+      ),
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: trailing,
     );
