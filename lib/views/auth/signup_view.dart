@@ -33,8 +33,11 @@ class _SignupViewState extends State<SignupView> {
   /// Text field for confirming the password.
   final _confirmPasswordController = TextEditingController();
 
-  /// Text field for the phone number.
-  final _phoneController = TextEditingController();
+  /// Text field for the display name.
+  final _displayNameController = TextEditingController();
+
+  /// Text field for the phone number, starting with the +1 country code.
+  final _phoneController = TextEditingController(text: '+1');
 
   /// Whether a signup request is already underway.
   bool _isLoading = false;
@@ -48,6 +51,7 @@ class _SignupViewState extends State<SignupView> {
   @override
   void dispose() {
     _emailController.dispose();
+    _displayNameController.dispose();
     _passwordController.dispose();
     _phoneController.dispose();
     _confirmPasswordController.dispose();
@@ -73,6 +77,7 @@ class _SignupViewState extends State<SignupView> {
         _emailController.text.trim(),
         _passwordController.text,
         _phoneController.text.trim(),
+        _displayNameController.text.trim(),
       );
 
       if (!mounted) {
@@ -141,6 +146,23 @@ class _SignupViewState extends State<SignupView> {
                   const SizedBox(height: 16),
 
                   TextFormField(
+                    controller: _displayNameController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      labelText: l10n.displayName,
+                      border: const OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return l10n.enterDisplayName;
+                      }
+                      return null;
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
@@ -149,7 +171,9 @@ class _SignupViewState extends State<SignupView> {
                       border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
+                      if (value == null ||
+                          value.trim().isEmpty ||
+                          value.trim() == '+1') {
                         return l10n.enterPhoneNumber;
                       }
 

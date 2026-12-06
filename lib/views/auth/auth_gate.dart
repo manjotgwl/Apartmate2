@@ -55,8 +55,13 @@ class AuthGate extends StatelessWidget {
             ),
             ChangeNotifierProvider(
               create: (_) =>
-                  ProfileProvider(ProfileRepository(Supabase.instance.client))
-                    ..loadProfile(user.id),
+                  ProfileProvider(
+                    ProfileRepository(Supabase.instance.client),
+                  )..loadProfile(
+                    user.id,
+                    signupName: user.userMetadata?['display_name'] as String?,
+                    signupPhone: user.userMetadata?['phone_number'] as String?,
+                  ),
             ),
             ChangeNotifierProvider(
               create: (_) => RecommendationProvider(

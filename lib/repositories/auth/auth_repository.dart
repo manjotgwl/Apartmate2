@@ -23,17 +23,19 @@ class AuthRepository {
   /// - email: the new user's email
   /// - password: the new user's password
   /// - phoneNumber: the new user's phone number, saved but not verified
+  /// - displayName: the name other people see, copied into the profile
   Future<AuthResponse> signUp(
     String email,
     String password,
     String phoneNumber,
+    String displayName,
   ) {
     return _client.auth.signUp(
       email: email,
       password: password,
       // not the phone field, which would make the user verify the number;
       // it's only used for item lending, so it stays unverified for now
-      data: {'phone_number': phoneNumber},
+      data: {'phone_number': phoneNumber, 'display_name': displayName},
     );
   }
 

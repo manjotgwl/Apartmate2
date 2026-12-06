@@ -44,13 +44,21 @@ class ProfileProvider extends ChangeNotifier {
   ///
   /// params:
   /// - id: the id of the profile to load
-  Future<void> loadProfile(String id) async {
+  /// - signupName: the name typed at signup, used if the profile has none
+  /// - signupPhone: the phone number typed at signup, used if the profile
+  ///   has none
+  Future<void> loadProfile(
+    String id, {
+    String? signupName,
+    String? signupPhone,
+  }) async {
     _isLoading = true;
     _error = null;
     _notify();
 
     try {
-      _profile = await _repository.getProfile(id);
+      final loaded = await _repository.getProfile(id);
+      _profile = await _fillFromSignup(loaded, signupName, signupPhone);
     } catch (e) {
       _error = ProfileProblem.loadFailed;
     } finally {
@@ -108,6 +116,45 @@ class ProfileProvider extends ChangeNotifier {
       _isLoading = false;
       _notify();
     }
+  }
+
+  /// Fills a blank name or phone number from what the user typed at
+  /// signup and saves it. If saving fails, the filled-in values still show
+  /// so the user can save them from the Profile tab.
+  ///
+  /// params:
+  /// - loaded: the profile read from the db
+  /// - signupName: the name typed at signup, or null
+  /// - signupPhone: the phone number typed at signup, or null
+  /// returns: the profile with any blank fields filled in
+  Future<Profile> _fillFromSignup(
+    Profile loaded,
+    String? signupName,
+    String? signupPhone,
+  ) async {
+    final needsName =
+        loaded.displayName.trim().isEmpty &&
+        (signupName?.trim().isNotEmpty ?? false);
+    final needsPhone =
+        (loaded.phoneNumber?.trim().isEmpty ?? true) &&
+        (signupPhone?.trim().isNotEmpty ?? false);
+    if (!needsName && !needsPhone) {
+      return loaded;
+    }
+    final filled = Profile(
+      id: loaded.id,
+      displayName: needsName ? signupName!.trim() : loaded.displayName,
+      bio: loaded.bio,
+      phoneNumber: needsPhone ? signupPhone!.trim() : loaded.phoneNumber,
+      interests: loaded.interests,
+      avatarUrl: loaded.avatarUrl,
+    );
+    try {
+      await _repository.updateProfile(filled);
+    } catch (e) {
+      return filled;
+    }
+    return filled;
   }
 
   @override

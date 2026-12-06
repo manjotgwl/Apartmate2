@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:opendoor/models/profile/profile.dart';
 import 'package:opendoor/models/profile/profile_problem.dart';
 import 'package:opendoor/providers/profile/profile_provider.dart';
 import 'package:opendoor/providers/recommendation/recommendation_provider.dart';
@@ -35,6 +36,32 @@ void main() {
       provider.dispose();
     },
   );
+
+  /// Checks that a blank profile is filled from the name and phone number
+  /// typed at signup, and that the filled values are saved.
+  test('profile is filled in from the signup name and phone', () async {
+    final repository = FakeProfileRepository(
+      profiles: [
+        const Profile(
+          id: currentUserId,
+          displayName: '',
+          bio: '',
+          interests: [],
+        ),
+      ],
+    );
+    final provider = ProfileProvider(repository);
+
+    await provider.loadProfile(
+      currentUserId,
+      signupName: 'Alex',
+      signupPhone: '+12065550100',
+    );
+    expect(provider.profile!.displayName, 'Alex');
+    expect(provider.profile!.phoneNumber, '+12065550100');
+    expect(repository.profiles[currentUserId]!.displayName, 'Alex');
+    provider.dispose();
+  });
 
   /// Checks that a failed load sets [ProfileProblem.loadFailed] and stops
   /// loading.
