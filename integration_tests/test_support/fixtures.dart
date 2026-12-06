@@ -7,8 +7,16 @@ import 'package:opendoor/models/friends/friend.dart';
 import 'package:opendoor/models/friends/friend_status.dart';
 import 'package:opendoor/models/profile/profile.dart';
 
+/// Id of the signed-in user used across the tests.
 const currentUserId = 'user-1';
 
+/// Builds a test [Profile].
+///
+/// params:
+/// - id: the profile's id, defaults to the current user
+/// - name: the display name
+/// - bio: the bio text
+/// - interests: the profile's interests
 Profile profile({
   String id = currentUserId,
   String name = 'Alex',
@@ -23,6 +31,11 @@ Profile profile({
   avatarUrl: null,
 );
 
+/// Builds a test [Friend] named Taylor.
+///
+/// params:
+/// - id: the other person's user id
+/// - status: where the request stands, defaults to an incoming request
 Friend friend({
   String id = 'user-2',
   FriendStatus status = FriendStatus.incoming,
@@ -34,6 +47,10 @@ Friend friend({
   status: status,
 );
 
+/// Builds an open request [ForumPost] written by the current user.
+///
+/// params:
+/// - id: the post's id
 ForumPost post({String id = 'post-1'}) {
   final now = DateTime(2026, 1, 1, 12);
   return ForumPost(
@@ -49,6 +66,15 @@ ForumPost post({String id = 'post-1'}) {
   );
 }
 
+/// Builds a one-hour study [Event].
+///
+/// params:
+/// - id: the event's id
+/// - hostId: the host's user id, defaults to the current user
+/// - title: the event's title
+/// - goingCount: how many people are going
+/// - maxPeople: the event's capacity
+/// - startsAt: when it starts, defaults to January 2, 2026 at noon
 Event event({
   String id = 'event-1',
   String hostId = currentUserId,

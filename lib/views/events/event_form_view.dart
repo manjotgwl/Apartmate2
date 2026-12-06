@@ -17,23 +17,47 @@ class EventFormView extends StatefulWidget {
   /// Creates the form, filled in from [existing] when editing.
   const EventFormView({super.key, this.existing});
 
+  /// Creates the state for the form.
   @override
   State<EventFormView> createState() => _EventFormViewState();
 }
 
+/// The state for the event form.
 class _EventFormViewState extends State<EventFormView> {
+  /// Text of the Title field.
   final _title = TextEditingController();
+
+  /// Text of the Where field.
   final _place = TextEditingController();
+
+  /// Text of the Details field.
   final _details = TextEditingController();
+
+  /// Undo and redo history for the Title field.
   final _titleUndo = UndoHistoryController();
+
+  /// Undo and redo history for the Details field.
   final _detailsUndo = UndoHistoryController();
+
+  /// The chosen kind of event.
   late EventType _type;
+
+  /// The chosen start time.
   late DateTime _startsAt;
+
+  /// The chosen end time.
   late DateTime _endsAt;
+
+  /// The chosen maximum number of people.
   late int _maxPeople;
+
+  /// Problems found the last time the user tried to save.
   Set<EventFormIssue> _issues = {};
+
+  /// Whether a save is running, which disables the save button.
   bool _saving = false;
 
+  /// Fills in the fields from the event being edited, or from defaults.
   @override
   void initState() {
     super.initState();
@@ -50,6 +74,7 @@ class _EventFormViewState extends State<EventFormView> {
     _details.text = existing?.details ?? '';
   }
 
+  /// Frees the controllers.
   @override
   void dispose() {
     _title.dispose();
@@ -60,6 +85,7 @@ class _EventFormViewState extends State<EventFormView> {
     super.dispose();
   }
 
+  /// Builds the form fields, any problems found, and the save button.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -173,6 +199,13 @@ class _EventFormViewState extends State<EventFormView> {
   }
 
   /// A text field with undo and redo buttons next to it.
+  ///
+  /// params:
+  /// - name: "title" or "details", used for widget keys and tooltips
+  /// - label: the field's label
+  /// - controller: holds the field's text
+  /// - undo: tracks the field's undo and redo history
+  /// - maxLength: the most characters allowed
   Widget _textField(
     String name,
     String label,
@@ -219,6 +252,12 @@ class _EventFormViewState extends State<EventFormView> {
   }
 
   /// A rounded row that opens a date or time picker when tapped.
+  ///
+  /// params:
+  /// - icon: the icon at the start of the row
+  /// - label: what the row picks
+  /// - value: the current choice, shown at the end
+  /// - onTap: opens the picker
   Widget _pickerTile(
     IconData icon,
     String label,
@@ -261,6 +300,9 @@ class _EventFormViewState extends State<EventFormView> {
   }
 
   /// Picks the start or end time. Ends are on the same day as the start.
+  ///
+  /// params:
+  /// - start: true to pick the start time, false to pick the end time
   Future<void> _pickTime({required bool start}) async {
     final picked = await showTimePicker(
       context: context,
@@ -284,6 +326,9 @@ class _EventFormViewState extends State<EventFormView> {
   }
 
   /// Moves the start time, keeping the event the same length.
+  ///
+  /// params:
+  /// - start: the new start time
   void _setStart(DateTime start) {
     setState(() {
       _endsAt = start.add(_endsAt.difference(_startsAt));

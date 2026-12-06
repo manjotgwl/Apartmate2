@@ -8,11 +8,18 @@ import 'package:opendoor/views/forum/forum_post_card.dart';
 import 'package:opendoor/views/forum/post_detail_view.dart';
 import 'package:provider/provider.dart';
 
+/// The forum tab: a refreshable list of open posts with a button to add one.
 class ForumView extends StatelessWidget {
+  /// The signed-in user's id, used to know which posts they wrote.
   final String currentUserId;
 
+  /// Creates the forum tab.
+  ///
+  /// params:
+  /// - currentUserId: the signed-in user's id
   const ForumView({super.key, required this.currentUserId});
 
+  /// Opens the create post page, sharing the current [ForumProvider].
   void _openCreatePostView(BuildContext context) {
     final provider = context.read<ForumProvider>();
 
@@ -27,6 +34,11 @@ class ForumView extends StatelessWidget {
     );
   }
 
+  /// Opens the details page for [post], sharing the current [ForumProvider].
+  ///
+  /// params:
+  /// - context: used to read the provider and navigate
+  /// - post: the post to show
   void _openPostDetailView(BuildContext context, ForumPost post) {
     final provider = context.read<ForumProvider>();
 
@@ -41,6 +53,7 @@ class ForumView extends StatelessWidget {
     );
   }
 
+  /// Builds the app bar, post list and new post button.
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ForumProvider>();
@@ -70,6 +83,12 @@ class ForumView extends StatelessWidget {
     );
   }
 
+  /// Builds a loader on first load, otherwise the pull-to-refresh list with
+  /// any error, an empty message, and the post cards.
+  ///
+  /// params:
+  /// - context: used for localization and theme
+  /// - provider: supplies the posts, loading state and error
   Widget _buildBody(BuildContext context, ForumProvider provider) {
     final l10n = AppLocalizations.of(context)!;
     if (provider.isLoading && provider.posts.isEmpty) {

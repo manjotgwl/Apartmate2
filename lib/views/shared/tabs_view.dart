@@ -17,6 +17,10 @@ class TabsView extends StatefulWidget {
   final String currentUserId;
 
   /// Creates the tabs screen for the signed-in user.
+  ///
+  /// params:
+  /// - authRepository: passed to the Profile tab for signing out
+  /// - currentUserId: the signed-in user's id, passed to the Forum tab
   const TabsView({
     super.key,
     required this.authRepository,
@@ -27,9 +31,12 @@ class TabsView extends StatefulWidget {
   State<TabsView> createState() => _TabsViewState();
 }
 
+/// The state for the tabs screen.
 class _TabsViewState extends State<TabsView> {
+  /// Position of the selected tab, starting at Home.
   int _index = 0;
 
+  /// Builds the selected tab above the bottom navigation bar.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

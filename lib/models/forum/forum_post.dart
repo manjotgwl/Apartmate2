@@ -1,22 +1,37 @@
 import 'package:opendoor/models/forum/post_status.dart';
 import 'package:opendoor/models/forum/post_type.dart';
 
-// A forum post object
+/// A forum post offering or requesting something.
 class ForumPost {
-  final String id; // pkey for forum post table
-  final String authorId; // fkey into profiles table
-  final String title; // forum post title
-  final String description; // description of post
-  final PostType type; // type of post (offer or request)
+  /// Primary key of the post in the forum posts table.
+  final String id;
+
+  /// Id of the author, a foreign key into the profiles table.
+  final String authorId;
+
+  /// The post's title.
+  final String title;
+
+  /// The post's description.
+  final String description;
+
+  /// Whether the post is an offer or a request.
+  final PostType type;
 
   /// How readers can reach the poster outside the app, such as a phone
   /// number or an apartment number.
   final String contact;
-  final PostStatus status; // status of post (open/reserved/closed)
-  final DateTime createdAt; // time of creation
-  final DateTime updatedAt; // time of last update
 
-  // default ctor that takes in all fields
+  /// Whether the post is open, reserved, or closed.
+  final PostStatus status;
+
+  /// When the post was created.
+  final DateTime createdAt;
+
+  /// When the post was last updated.
+  final DateTime updatedAt;
+
+  /// Creates a post from all of its fields.
   const ForumPost({
     required this.id,
     required this.authorId,
@@ -29,7 +44,10 @@ class ForumPost {
     required this.updatedAt,
   });
 
-  // build new ForumPost object from a json as a map
+  /// Creates a post from a map of column names to values.
+  ///
+  /// params:
+  /// - json: the row Supabase returned
   factory ForumPost.fromJson(Map<String, dynamic> json) {
     return ForumPost(
       id: json['id'] as String,
@@ -44,7 +62,8 @@ class ForumPost {
     );
   }
 
-  // convert a map of fields and their values to json format
+  /// Converts the post to a map of column names to values, with times in
+  /// UTC ISO 8601 as the database stores them.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -54,9 +73,7 @@ class ForumPost {
       'type': type.name,
       'contact': contact,
       'status': status.name,
-      'created_at': createdAt
-          .toUtc()
-          .toIso8601String(), // how datetimes are stored on the database
+      'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),
     };
   }

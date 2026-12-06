@@ -5,30 +5,49 @@ import 'package:opendoor/models/profile/profile.dart';
 import 'package:opendoor/models/profile/profile_problem.dart';
 import 'package:opendoor/repositories/profile/profile_repository.dart';
 
-// Profile Provider that basically proxies the Methods found in
-// profile repository. This is necessary to keep the app functioning
-// locally as well.
+/// Profile Provider that basically proxies the Methods found in
+/// profile repository. This is necessary to keep the app functioning
+/// locally as well.
 class ProfileProvider extends ChangeNotifier {
-  final ProfileRepository _repository; // the profile table in remote db
+  /// Reads and writes the profiles table in the remote db.
+  final ProfileRepository _repository;
 
-  Profile? _profile; // current profile, local
-  bool _isLoading = false; // flag used to show that profile is
-  // info is loading or not
+  /// The current profile, kept locally.
+  Profile? _profile;
+
+  /// Whether profile info is loading or saving.
+  bool _isLoading = false;
+
+  /// Whether this provider has been disposed.
   bool _disposed = false;
+
+  /// Why the last action failed, or null if it worked.
   ProfileProblem? _error;
 
+  /// Creates the provider.
+  ///
+  /// params:
+  /// - repository: reads and writes profiles in Supabase
   ProfileProvider(this._repository);
 
-  // getters
+  /// The current profile, or null if it hasn't loaded.
   Profile? get profile => _profile;
+
+  /// Whether profile info is loading or saving.
   bool get isLoading => _isLoading;
+
+  /// Why the last action failed, or null if it worked.
   ProfileProblem? get error => _error;
 
-  // tries to update the local profile to a profile with matching id from the remote db
+  /// Tries to update the local profile to a profile with matching id from
+  /// the remote db.
+  ///
+  /// params:
+  /// - id: the id of the profile to load
   Future<void> loadProfile(String id) async {
     _isLoading = true;
     _error = null;
-    _notify(); // must notify listeners here because we updated isLoading
+    _notify();
 
     try {
       _profile = await _repository.getProfile(id);
@@ -40,7 +59,10 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
-  // Update the profile stored both locally and in the db.
+  /// Updates the profile stored both locally and in the db.
+  ///
+  /// params:
+  /// - profile: the profile with the new values
   Future<void> updateProfile(Profile profile) async {
     _isLoading = true;
     _error = null;
@@ -94,8 +116,7 @@ class ProfileProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  // use to guard against calling notifyListeners on an already disposed
-  // provider
+  /// Notifies listeners unless the provider was already disposed.
   void _notify() {
     if (!_disposed) {
       notifyListeners();

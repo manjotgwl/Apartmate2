@@ -17,13 +17,18 @@ class EventsView extends StatefulWidget {
   /// Creates the Events page.
   const EventsView({super.key});
 
+  /// Creates the state for the Events page.
   @override
   State<EventsView> createState() => _EventsViewState();
 }
 
+/// The state for the Events page.
 class _EventsViewState extends State<EventsView> {
+  /// Which day in the day chips is selected.
   int _dayIndex = 0;
 
+  /// Builds the day chips, the distance filter, the location banner, and
+  /// the selected day's events.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -146,6 +151,10 @@ class _EventsViewState extends State<EventsView> {
   }
 
   /// One event as a rounded tile. Tapping it opens the details page.
+  ///
+  /// params:
+  /// - events: the provider the tile reads from
+  /// - event: the event to show
   Widget _eventTile(EventProvider events, Event event) {
     final l10n = AppLocalizations.of(context)!;
     final now = events.isHappeningNow(event) ? '${l10n.happeningNow}\n' : '';
@@ -176,6 +185,10 @@ class _EventsViewState extends State<EventsView> {
   }
 
   /// A Join button, or text saying Hosting, Going, or Full.
+  ///
+  /// params:
+  /// - events: the provider the RSVP goes through
+  /// - event: the event to join
   Widget _joinButton(EventProvider events, Event event) {
     final l10n = AppLocalizations.of(context)!;
     if (events.isHost(event)) {

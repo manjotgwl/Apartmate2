@@ -11,6 +11,7 @@ class FriendsSection extends StatelessWidget {
   /// Creates the friends section.
   const FriendsSection({super.key});
 
+  /// Builds the Friends heading and the requests, pending, and friends lists.
   @override
   Widget build(BuildContext context) {
     final friends = context.watch<FriendProvider>();
@@ -103,10 +104,17 @@ class FriendsSection extends StatelessWidget {
   }
 
   /// A person's name, or "Neighbor" when they haven't set one.
+  ///
+  /// params:
+  /// - l10n: the translated strings
+  /// - person: the friend or requester
   String _nameOf(AppLocalizations l10n, Friend person) =>
       person.displayName.isEmpty ? l10n.neighbor : person.displayName;
 
   /// A small bold heading above one of the lists.
+  ///
+  /// params:
+  /// - text: the heading text
   Widget _heading(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -118,6 +126,11 @@ class FriendsSection extends StatelessWidget {
   }
 
   /// One person with their photo and name.
+  ///
+  /// params:
+  /// - person: who to show
+  /// - subtitle: optional line under the name
+  /// - trailing: optional widget at the end of the row
   Widget _personTile(
     BuildContext context,
     Friend person, {

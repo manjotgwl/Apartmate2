@@ -33,11 +33,14 @@ Widget buildShell(LocaleProvider localeProvider) {
   );
 }
 
+/// Widget tests for the app shell: the logo and language switching.
 void main() {
+  /// Starts every test with empty saved preferences.
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  /// Checks that the logo shows its text and has a matching semantics label.
   testWidgets('shows the Open Door logo', (tester) async {
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(buildShell(LocaleProvider(preferences)));
@@ -47,6 +50,8 @@ void main() {
     expect(find.bySemanticsLabel('OpenDoor'), findsOneWidget);
   });
 
+  /// Checks that switching [LocaleProvider] to Spanish replaces the English
+  /// text on screen.
   testWidgets('switching to Spanish updates the app text', (tester) async {
     final preferences = await SharedPreferences.getInstance();
     final localeProvider = LocaleProvider(preferences);

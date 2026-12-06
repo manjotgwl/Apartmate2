@@ -27,6 +27,7 @@ void openEventPage(BuildContext context, Widget page) {
   );
 }
 
+/// The rounded outlined border shared by event tiles and boxes.
 RoundedRectangleBorder eventShape(BuildContext context) {
   return RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(12),
@@ -34,6 +35,7 @@ RoundedRectangleBorder eventShape(BuildContext context) {
   );
 }
 
+/// Wraps [child] in a padded, rounded, full-width box.
 Widget eventBox(BuildContext context, Widget child) {
   return Container(
     width: double.infinity,
@@ -46,6 +48,7 @@ Widget eventBox(BuildContext context, Widget child) {
   );
 }
 
+/// The icon that stands for an event type.
 IconData eventTypeIcon(EventType type) => switch (type) {
   EventType.coffee => Icons.local_cafe,
   EventType.study => Icons.menu_book,
@@ -54,6 +57,7 @@ IconData eventTypeIcon(EventType type) => switch (type) {
   EventType.other => Icons.star,
 };
 
+/// The translated message for an event problem.
 String eventProblemText(AppLocalizations l10n, EventProblem problem) =>
     switch (problem) {
       EventProblem.loadFailed => l10n.couldNotLoadEvents,
@@ -66,6 +70,7 @@ String eventProblemText(AppLocalizations l10n, EventProblem problem) =>
       EventProblem.saveFailed => l10n.eventSaveFailed,
     };
 
+/// The translated message for a problem found in the event form.
 String eventFormIssueText(AppLocalizations l10n, EventFormIssue issue) =>
     switch (issue) {
       EventFormIssue.titleMissing => l10n.addTitle,
@@ -79,6 +84,7 @@ String eventFormIssueText(AppLocalizations l10n, EventFormIssue issue) =>
       EventFormIssue.maxPeopleBelowGoing => l10n.peopleAlreadyGoing,
     };
 
+/// "Today", "Tomorrow", or the date for [day].
 String eventDayLabel(BuildContext context, DateTime day) {
   final l10n = AppLocalizations.of(context)!;
   final today = DateUtils.dateOnly(DateTime.now());
@@ -89,6 +95,7 @@ String eventDayLabel(BuildContext context, DateTime day) {
   return MaterialLocalizations.of(context).formatMediumDate(day);
 }
 
+/// [time] formatted as a time of day, honoring the device's 12/24 hour setting.
 String eventTime(BuildContext context, DateTime time) {
   return MaterialLocalizations.of(context).formatTimeOfDay(
     TimeOfDay.fromDateTime(time),
@@ -96,6 +103,7 @@ String eventTime(BuildContext context, DateTime time) {
   );
 }
 
+/// The day and start-to-end time of an event, as one line of text.
 String eventWhen(BuildContext context, Event event) {
   final l10n = AppLocalizations.of(context)!;
   return l10n.eventWhen(
@@ -105,21 +113,25 @@ String eventWhen(BuildContext context, Event event) {
   );
 }
 
+/// How far away an event is, or a note that the distance is unknown.
 String eventDistance(BuildContext context, double? miles) {
   final l10n = AppLocalizations.of(context)!;
   return miles == null ? l10n.distanceUnknown : l10n.distanceAway(miles);
 }
 
+/// How many people are going out of the event's maximum.
 String eventGoingText(BuildContext context, Event event) {
   return AppLocalizations.of(context)!
       .eventGoing(event.goingCount, event.maxPeople);
 }
 
+/// The label for a distance filter option; null miles means anywhere.
 String eventRadiusLabel(BuildContext context, double? miles) {
   final l10n = AppLocalizations.of(context)!;
   return miles == null ? l10n.anywhere : l10n.radiusMiles(miles);
 }
 
+/// The banner text for a location problem, or null when location works.
 String? locationBannerText(BuildContext context, LocationStatus status) {
   final l10n = AppLocalizations.of(context)!;
   return switch (status) {

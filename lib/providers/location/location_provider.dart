@@ -8,11 +8,22 @@ import 'package:opendoor/repositories/location/location_repository.dart';
 /// position stays on the phone: nothing here uploads it. Phone access
 /// goes through [LocationRepository] so tests can pass in a fake one.
 class LocationProvider extends ChangeNotifier {
+  /// Talks to the phone's GPS and place lookup.
   final LocationRepository _repository;
+
+  /// The phone's latitude, or null when unknown.
   double? _latitude;
+
+  /// The phone's longitude, or null when unknown.
   double? _longitude;
+
+  /// Where the app is in getting the phone's position.
   LocationStatus _status = LocationStatus.checking;
+
+  /// The live position updates, or null when not listening.
   StreamSubscription<Coordinates>? _updates;
+
+  /// Whether this provider has been disposed.
   bool _disposed = false;
 
   /// Creates the provider and starts getting the phone's position.
@@ -119,12 +130,14 @@ class LocationProvider extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Notifies listeners unless the provider was already disposed.
   void _notify() {
     if (!_disposed) {
       notifyListeners();
     }
   }
 
+  /// Starts listening for position changes, replacing any earlier listener.
   void _listenForUpdates() {
     _updates?.cancel();
     _updates = _repository.positionUpdates().listen(
@@ -140,11 +153,19 @@ class LocationProvider extends ChangeNotifier {
     );
   }
 
+  /// Stores a new position.
+  ///
+  /// params:
+  /// - position: the phone's coordinates
   void _setPosition(Coordinates position) {
     _latitude = position.latitude;
     _longitude = position.longitude;
   }
 
+  /// Stops listening, forgets the position and records why.
+  ///
+  /// params:
+  /// - status: the reason there is no position
   void _clear(LocationStatus status) {
     _updates?.cancel();
     _updates = null;
@@ -153,6 +174,10 @@ class LocationProvider extends ChangeNotifier {
     _status = status;
   }
 
+  /// Rounds a coordinate to two decimal places, or returns null if unknown.
+  ///
+  /// params:
+  /// - value: a latitude or longitude
   double? _approximate(double? value) {
     if (value == null) {
       return null;

@@ -20,11 +20,19 @@ import 'package:opendoor/views/auth/login_view.dart';
 
 import 'package:provider/provider.dart';
 
+/// Shows the login page when signed out, or the app's tabs with all
+/// providers set up for the signed-in user.
 class AuthGate extends StatelessWidget {
+  /// Supplies the current user and sign in/out events.
   final AuthRepository authRepository;
 
+  /// Creates the gate.
+  ///
+  /// params:
+  /// - authRepository: used to watch the auth state
   const AuthGate({super.key, required this.authRepository});
 
+  /// Rebuilds whenever the auth state changes.
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<AuthState>(
