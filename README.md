@@ -1,6 +1,6 @@
 ﻿# OpenDoor (formerly Apartmate)
 
-OpenDoor is a Flutter app that lets neighbors that otherwise would have never met, meet. Users can discover other people with similar interests, become friends with other people by sending requests, create events and RSVP for them, post offers/requests in the community forum. The app supports English and Spanshish. 
+OpenDoor is a Flutter app that lets neighbors that otherwise would have never met, meet. Users can discover other people with similar interests, become friends with other people by sending requests, create events and RSVP for them, post offers/requests in the community forum. The app supports English and Spanish.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ SUPABASE_KEY=<SUPABASE PUBLISHABLE OR ANON KEY>
 
 Git ignores `.env` because we do not want to push secret keys
 
-A fresh Supabase project also needs email/password Auth, profile creation on signup, the `profiles`, `friend_requests`, `forum_posts`, `events`, and `event_attendees` tables, the `join_event` function for RSVPs, and the `avatars` storage bucket. Backend needs db and storage access policies for the operations performed in `lib/repositories`. The schema and polices are managed outside of this repository.
+A fresh Supabase project also needs email/password Auth, profile creation on signup, the `profiles`, `friend_requests`, `forum_posts`, `events`, and `event_attendees` tables, the `join_event` function for RSVPs, and the `avatars` storage bucket. Backend needs db and storage access policies for the operations performed in `lib/repositories`. The schema and policies are managed outside of this repository.
 
 ### Optional device features
 
@@ -57,6 +57,6 @@ To build an Android APK, run `flutter build apk`. On macOS, run `flutter build i
 | `lib/views/forum`, `lib/providers/forum` | Community offers and requests, including post creation, details, and resolution. |
 | `lib/providers`, `lib/repositories`, `lib/models` | Feature state and UI actions, access to Supabase and device services, and data types with serialization. |
 | `lib/l10n` | English and Spanish message files, generated localization code, and formatting helpers. |
-| `test`, `integration_tests` | Widget tests and feature tests. Run both suites with `flutter test test integration_tests`. |
+| `test`, `integration_tests` | Widget tests and feature tests. Flutter treats `integration_tests` as an integration-test folder, so the suites cannot run in one command. Run `flutter test test` for the widget tests, and `flutter test integration_tests -d <deviceId>` for the feature tests (for example `-d macos`; list devices with `flutter devices`). |
 
 The root `.env` file is the app asset declared in `pubspec.yaml`.
