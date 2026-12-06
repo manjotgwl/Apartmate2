@@ -7,14 +7,22 @@ import 'package:opendoor/repositories/friends/friend_repository.dart';
 /// Holds the user's friend requests and friends for the Home heart
 /// button and the Profile tab's lists.
 class FriendProvider extends ChangeNotifier {
+  /// Reads and writes friend requests in Supabase.
   final FriendRepository _repository;
 
   /// The signed-in user's id.
   final String currentUserId;
 
+  /// Everyone the user has a request or friendship with.
   List<Friend> _people = [];
+
+  /// Whether requests and friends are loading or changing.
   bool _isLoading = false;
+
+  /// Why the last action failed, or null if it worked.
   FriendProblem? _error;
+
+  /// Whether this provider has been disposed.
   bool _disposed = false;
 
   /// Creates the provider and loads the user's requests and friends.
@@ -104,9 +112,19 @@ class FriendProvider extends ChangeNotifier {
     super.dispose();
   }
 
+  /// The people the user has a given kind of relationship with.
+  ///
+  /// params:
+  /// - status: incoming, outgoing, or friends
   List<Friend> _withStatus(FriendStatus status) =>
       _people.where((person) => person.status == status).toList();
 
+  /// Runs a repository action with the loading flag on, recording
+  /// [failure] if it throws.
+  ///
+  /// params:
+  /// - action: the repository call to run
+  /// - failure: the problem to show if it fails
   Future<void> _run(
     Future<void> Function() action,
     FriendProblem failure,
@@ -124,6 +142,7 @@ class FriendProvider extends ChangeNotifier {
     }
   }
 
+  /// Notifies listeners unless the provider was already disposed.
   void _notify() {
     if (!_disposed) {
       notifyListeners();

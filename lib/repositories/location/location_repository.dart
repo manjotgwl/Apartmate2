@@ -95,6 +95,10 @@ class LocationRepository {
     await Geolocator.openLocationSettings();
   }
 
+  /// Turns geolocator's permission into a [LocationAccess].
+  ///
+  /// params:
+  /// - permission: the permission geolocator reported
   LocationAccess _toAccess(LocationPermission permission) {
     return switch (permission) {
       LocationPermission.always ||

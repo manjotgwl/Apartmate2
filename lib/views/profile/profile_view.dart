@@ -12,25 +12,40 @@ import 'package:opendoor/models/profile/interests.dart';
 
 import 'package:opendoor/repositories/auth/auth_repository.dart';
 
+/// The profile tab: edit your info, photo, interests and app language, and
+/// see your friends.
 class ProfileView extends StatefulWidget {
+  /// Used to sign out and to find the signed-in user when retrying a load.
   final AuthRepository authRepository;
 
+  /// Creates the profile tab.
+  ///
+  /// params:
+  /// - authRepository: used to sign out and get the current user
   const ProfileView({super.key, required this.authRepository});
 
   @override
   State<ProfileView> createState() => _ProfileViewState();
 }
 
+/// The state for the profile tab.
 class _ProfileViewState extends State<ProfileView> {
-  final _formKey =
-      GlobalKey<FormState>(); // so we can set up validators for each text field
+  /// Lets us run the validators of every text field at once.
+  final _formKey = GlobalKey<FormState>();
 
+  /// Text field for the display name.
   final _displayNameController = TextEditingController();
+
+  /// Text field for the bio.
   final _bioController = TextEditingController();
+
+  /// Text field for the phone number.
   final _phoneController = TextEditingController();
 
+  /// Interests currently picked in the form.
   Set<String> _selectedInterests = {};
 
+  /// Whether the fields were already filled from the loaded profile.
   bool _fieldsInitialized = false;
 
   @override
@@ -41,19 +56,16 @@ class _ProfileViewState extends State<ProfileView> {
     super.dispose();
   }
 
+  /// Validates the form and saves the edited profile, then shows a message
+  /// if it worked.
   Future<void> _saveProfile() async {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    final provider = context
-        .read<
-          ProfileProvider
-        >(); // access provider w/o subscribing to notifications
-    // because we are just reading some info rq
+    final provider = context.read<ProfileProvider>();
     final Profile? currentProfile = provider.profile;
 
-    // return early is profile is still loading or no profile was fetched
     if (provider.isLoading || currentProfile == null) {
       return;
     }
@@ -73,7 +85,6 @@ class _ProfileViewState extends State<ProfileView> {
       return;
     }
 
-    // If no error message, then show success
     if (provider.error == null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
@@ -96,13 +107,13 @@ class _ProfileViewState extends State<ProfileView> {
     await provider.changeAvatar(await picked.readAsBytes());
   }
 
+  /// Builds the profile form, or a retry page if the profile couldn't load.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final provider = context.watch<ProfileProvider>(); // access provider and subscribe to notifications (rebuild view if profile changes)
+    final provider = context.watch<ProfileProvider>();
     final profile = provider.profile;
 
-    // If profile not fetched, show blank profile page and a button to retry loading the profile
     if (profile == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.myProfile)),
@@ -141,8 +152,7 @@ class _ProfileViewState extends State<ProfileView> {
       );
     }
 
-    // Fill out the text controllers with the signed in profile's data once
-    // when this view is accessed
+    // fill the controllers once, so later rebuilds don't overwrite edits
     if (!_fieldsInitialized) {
       _displayNameController.text = profile.displayName;
       _bioController.text = profile.bio;
@@ -297,6 +307,11 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
+  /// Builds the dropdown for choosing the app language (system, English,
+  /// or Spanish).
+  ///
+  /// params:
+  /// - l10n: localized strings for the labels
   Widget _languageSelector(AppLocalizations l10n) {
     final localeProvider = context.watch<LocaleProvider>();
     final selected = localeProvider.locale?.languageCode ?? 'system';
@@ -333,6 +348,10 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
+  /// Builds the chips for picking interests.
+  ///
+  /// params:
+  /// - enabled: whether the chips can be toggled
   Widget _buildInterestSelector(bool enabled) {
     final l10n = AppLocalizations.of(context)!;
     return Column(

@@ -11,9 +11,12 @@ import 'package:opendoor/providers/location/location_provider.dart';
 import 'test_support/fakes.dart';
 import 'test_support/fixtures.dart';
 
+/// Tests for [EventProvider] using fake repositories.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  /// Checks that the provider loads events, ignores a bad saved radius,
+  /// saves a new radius, and refetches when the repository reports a change.
   test(
     'event provider loads, persists radius, and reacts to realtime changes',
     () async {
@@ -49,6 +52,8 @@ void main() {
     },
   );
 
+  /// Checks that RSVP, leave and create return null on success and
+  /// [EventProblem.saveFailed] when the repository throws.
   test('event lifecycle maps success and failure outcomes', () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();

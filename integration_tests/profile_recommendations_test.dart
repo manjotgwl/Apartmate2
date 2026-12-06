@@ -8,7 +8,11 @@ import 'package:opendoor/providers/recommendation/recommendation_provider.dart';
 import 'test_support/fakes.dart';
 import 'test_support/fixtures.dart';
 
+/// Tests for [ProfileProvider] and [RecommendationProvider] using a fake
+/// repository.
 void main() {
+  /// Checks that loading, editing and changing the avatar update the
+  /// provider's profile.
   test(
     'profile update and avatar changes propagate to provider state',
     () async {
@@ -32,6 +36,8 @@ void main() {
     },
   );
 
+  /// Checks that a failed load sets [ProfileProblem.loadFailed] and stops
+  /// loading.
   test('profile failures preserve a typed error and finish loading', () async {
     final repository = FakeProfileRepository(profiles: [profile()])
       ..error = StateError('offline');
@@ -43,6 +49,8 @@ void main() {
     provider.dispose();
   });
 
+  /// Checks that people with shared interests come first and a dismissed
+  /// person is removed from the list.
   test('recommendations rank shared interests and support dismissal', () async {
     final repository = FakeProfileRepository(
       profiles: [

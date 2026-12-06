@@ -9,13 +9,17 @@ import 'package:opendoor/providers/shared/locale_provider.dart';
 
 import 'test_support/fakes.dart';
 
+/// Tests for [LocaleProvider] and [LocationProvider].
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  /// Starts every test with empty saved preferences.
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  /// Checks that a chosen language is saved and restored, and that clearing it
+  /// goes back to the system language.
   test('locale preference survives provider reconstruction', () async {
     final preferences = await SharedPreferences.getInstance();
     final first = LocaleProvider(preferences);
@@ -28,12 +32,15 @@ void main() {
     expect(LocaleProvider(preferences).locale, isNull);
   });
 
+  /// Checks that a saved language the app doesn't support is ignored.
   test('unsupported persisted locale falls back to system', () async {
     SharedPreferences.setMockInitialValues({'app_locale': 'fr'});
     final preferences = await SharedPreferences.getInstance();
     expect(LocaleProvider(preferences).locale, isNull);
   });
 
+  /// Checks that the provider reports an off location service, then gets a
+  /// position and follows live updates once the service is on.
   test(
     'location provider handles disabled service and successful updates',
     () async {
@@ -56,6 +63,8 @@ void main() {
     },
   );
 
+  /// Checks that an unknown place uses the current position, and that a
+  /// position error sets the failed status.
   test(
     'place lookup falls back to current coordinates and reports no position',
     () async {

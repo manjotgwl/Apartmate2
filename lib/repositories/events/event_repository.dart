@@ -11,6 +11,7 @@ class EventFullException implements Exception {}
 /// Reads and writes the events and event_attendees tables in Supabase.
 /// EventProvider uses it so tests can pass in a fake one.
 class EventRepository {
+  /// The Supabase client used for every query.
   final SupabaseClient _client;
 
   /// Creates the repository.

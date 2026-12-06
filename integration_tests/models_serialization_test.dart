@@ -8,7 +8,10 @@ import 'package:opendoor/models/profile/profile.dart';
 
 import 'test_support/fixtures.dart';
 
+/// Tests that models convert to and from JSON correctly.
 void main() {
+  /// Checks that an [Event] decoded from JSON keeps its fields, and that
+  /// copyWith changes only what it's given.
   test('event round-trips persisted fields and copyWith keeps identity', () {
     final original = event();
     final decoded = Event.fromJson({
@@ -32,6 +35,8 @@ void main() {
     expect(decoded.copyWith(title: 'Updated').title, 'Updated');
   });
 
+  /// Checks that [Profile] and [ForumPost] survive toJson and fromJson, with
+  /// enums stored as their text values.
   test('profile and forum post serialization preserve stable enum values', () {
     final profileValue = profile(name: 'Jordan');
     final profileDecoded = Profile.fromJson(profileValue.toJson());

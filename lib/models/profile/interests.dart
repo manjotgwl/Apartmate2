@@ -1,5 +1,6 @@
-// Class that defines a preset list of interests
+/// A preset list of interests users can pick from.
 class Interests {
+  /// Every interest a user can choose.
   static const List<String> all = [
     'Gaming',
     'Fitness',

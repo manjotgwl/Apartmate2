@@ -4,18 +4,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:opendoor/models/profile/profile.dart';
 
-// Reads and updates the profiles table in Supabase
+/// Reads and updates the profiles table in Supabase.
 class ProfileRepository {
+  /// The Supabase client used for every query.
   final SupabaseClient _client;
 
+  /// Creates the repository.
+  ///
+  /// params:
+  /// - client: the signed-in Supabase client
   ProfileRepository(this._client);
 
-  // Loads the profile for passed in id, makes sure only one row is returned
+  /// Loads one profile and makes sure only one row comes back.
+  ///
+  /// params:
+  /// - id: the user's id
+  /// returns: that user's profile
   Future<Profile> getProfile(String id) async {
     final data = await _client.from('profiles').select().eq('id', id).single();
 
-    // since returned info is in json, we must parse that into an actual
-    // profile object
     return Profile.fromJson(data);
   }
 
@@ -33,7 +40,11 @@ class ProfileRepository {
     return rows.map(Profile.fromJson).toList();
   }
 
-  // Saves the display name, bio, and phone number for the matching profile
+  /// Saves the display name, bio, phone number, and interests for the
+  /// matching profile.
+  ///
+  /// params:
+  /// - profile: the profile with the new values
   Future<void> updateProfile(Profile profile) async {
     await _client
         .from('profiles')

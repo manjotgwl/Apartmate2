@@ -8,10 +8,12 @@ import 'package:opendoor/models/events/event.dart';
 /// API. The first time, Google asks the user to pick an account and
 /// allow Open Door to add calendar events.
 class CalendarRepository {
+  /// The Google permissions the app asks for: adding calendar events.
   static const List<String> _scopes = [
     calendar.CalendarApi.calendarEventsScope,
   ];
 
+  /// Google sign-in's one-time setup, shared by every instance.
   static Future<void>? _setUp;
 
   /// Adds an event to the user's main Google Calendar.

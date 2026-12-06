@@ -2,9 +2,15 @@ import 'package:opendoor/models/forum/forum_post.dart';
 import 'package:opendoor/models/forum/post_type.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Reads and writes the forum_posts table in Supabase.
 class ForumRepository {
+  /// The Supabase client used for every query.
   final SupabaseClient _client;
 
+  /// Creates the repository.
+  ///
+  /// params:
+  /// - client: the signed-in Supabase client
   ForumRepository(this._client);
 
   /// Loads every open post, newest first. Resolved posts are left out.
@@ -20,7 +26,11 @@ class ForumRepository {
     return data.map(ForumPost.fromJson).toList();
   }
 
-  // Returns a ForumPost with the given id
+  /// Loads one post.
+  ///
+  /// params:
+  /// - id: the post's id
+  /// returns: the post with that id
   Future<ForumPost> getPost(String id) async {
     final data = await _client
         .from('forum_posts')
@@ -31,8 +41,11 @@ class ForumRepository {
     return ForumPost.fromJson(data);
   }
 
-  // Returns a List of Forum Posts by a user specified by their id.
-  // Returned list is ordered by creation date, descending.
+  /// Loads every post by one user, newest first.
+  ///
+  /// params:
+  /// - id: the author's user id
+  /// returns: the author's posts
   Future<List<ForumPost>> getPostsByUser(String id) async {
     final data = await _client
         .from('forum_posts')

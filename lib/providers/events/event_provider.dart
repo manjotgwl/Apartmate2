@@ -47,26 +47,55 @@ class EventProvider extends ChangeNotifier {
   /// Distance filter used until the user picks one.
   static const double defaultRadiusMiles = 1.0;
 
+  /// The SharedPreferences key the distance filter is saved under.
   static const String _radiusKey = 'event_radius_miles';
+
+  /// The number saved in place of null when the filter is "anywhere".
   static const double _anywhere = -1.0;
+
+  /// Earth's radius in miles, used for distances.
   static const double _earthRadiusMiles = 3958.8;
 
+  /// Reads and writes events in Supabase.
   final EventRepository _repository;
+
+  /// Adds events to Google Calendar.
   final CalendarRepository _calendar;
+
+  /// Supplies the phone's position for distances.
   final LocationProvider _location;
+
+  /// Where the distance filter is saved on the phone.
   final SharedPreferences _preferences;
+
+  /// The clock, replaceable in tests.
   final DateTime Function() _now;
 
   /// The signed-in user's id.
   final String currentUserId;
 
+  /// Events loaded for the week strip's window.
   List<Event> _events = [];
+
+  /// The user's RSVPs, keyed by event id.
   Map<String, RsvpStatus> _myRsvps = {};
+
+  /// Attendee lists loaded for details pages, keyed by event id.
   final Map<String, List<EventAttendee>> _attendees = {};
+
+  /// The distance filter in miles, or null for anywhere.
   double? _radiusMiles;
+
+  /// Whether events are loading.
   bool _isLoading = false;
+
+  /// Why the last load failed, or null if it worked.
   EventProblem? _loadProblem;
+
+  /// Listens for event changes other people make.
   StreamSubscription<void>? _changes;
+
+  /// Whether this provider has been disposed.
   bool _disposed = false;
 
   /// Creates the provider, reads the saved distance filter, loads events,
@@ -484,14 +513,21 @@ class EventProvider extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Notifies listeners unless the provider was already disposed.
   void _notify() {
     if (!_disposed) {
       notifyListeners();
     }
   }
 
+  /// Rebuilds listeners so distances update when the phone's position does.
   void _onLocationChanged() => _notify();
 
+  /// Reloads events and, if its attendees were loaded, that event's
+  /// attendees.
+  ///
+  /// params:
+  /// - eventId: the event that changed
   Future<void> _refreshAfterChange(String eventId) async {
     await load();
     if (_attendees.containsKey(eventId)) {
@@ -499,6 +535,11 @@ class EventProvider extends ChangeNotifier {
     }
   }
 
+  /// Whether an event belongs in the lists: not ended, and either the
+  /// user's own or inside the distance filter.
+  ///
+  /// params:
+  /// - event: the event to check
   bool _isVisible(Event event) {
     if (hasEnded(event)) {
       return false;
@@ -514,6 +555,10 @@ class EventProvider extends ChangeNotifier {
     return distance <= radius;
   }
 
+  /// Sorts events by start time, then by distance when start times tie.
+  ///
+  /// params:
+  /// - events: the events to sort
   List<Event> _sorted(Iterable<Event> events) {
     final list = events.toList();
     list.sort((a, b) {
@@ -528,6 +573,11 @@ class EventProvider extends ChangeNotifier {
     return list;
   }
 
+  /// Whether two times fall on the same calendar day in local time.
+  ///
+  /// params:
+  /// - a: the first time
+  /// - b: the second time
   bool _isSameDay(DateTime a, DateTime b) {
     final localA = a.toLocal();
     final localB = b.toLocal();
@@ -536,11 +586,13 @@ class EventProvider extends ChangeNotifier {
         localA.day == localB.day;
   }
 
+  /// Midnight at the start of today.
   DateTime _startOfToday() {
     final now = _now();
     return DateTime(now.year, now.month, now.day);
   }
 
+  /// Reads the saved distance filter, falling back to [defaultRadiusMiles].
   double? _readRadius() {
     final saved = _preferences.getDouble(_radiusKey);
     if (saved == null) {
@@ -552,6 +604,13 @@ class EventProvider extends ChangeNotifier {
     return saved;
   }
 
+  /// Straight-line distance in miles between two points (haversine).
+  ///
+  /// params:
+  /// - lat1: the first point's latitude
+  /// - lng1: the first point's longitude
+  /// - lat2: the second point's latitude
+  /// - lng2: the second point's longitude
   double _milesBetween(double lat1, double lng1, double lat2, double lng2) {
     final sinLat = math.sin(_toRadians(lat2 - lat1) / 2);
     final sinLng = math.sin(_toRadians(lng2 - lng1) / 2);
@@ -564,5 +623,9 @@ class EventProvider extends ChangeNotifier {
     return 2 * _earthRadiusMiles * math.asin(math.sqrt(a));
   }
 
+  /// Converts degrees to radians.
+  ///
+  /// params:
+  /// - degrees: the angle in degrees
   double _toRadians(double degrees) => degrees * math.pi / 180;
 }

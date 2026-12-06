@@ -6,7 +6,10 @@ import 'package:opendoor/providers/forum/forum_provider.dart';
 import 'test_support/fakes.dart';
 import 'test_support/fixtures.dart';
 
+/// Tests for [ForumProvider] using a fake repository.
 void main() {
+  /// Checks that creating a post adds it to the list and resolving it removes
+  /// it, without reloading.
   test('forum provider inserts and resolves posts without a reload', () async {
     final repository = FakeForumRepository(posts: [post()]);
     final provider = ForumProvider(repository);
@@ -30,6 +33,8 @@ void main() {
     provider.dispose();
   });
 
+  /// Checks that failed loads and creates set the matching [ForumProblem] and
+  /// leave the loading flags off.
   test(
     'forum provider exposes typed failures and clears loading state',
     () async {

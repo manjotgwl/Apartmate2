@@ -5,24 +5,39 @@ import 'package:opendoor/models/forum/post_type.dart';
 import 'package:opendoor/providers/forum/forum_provider.dart';
 import 'package:provider/provider.dart';
 
+/// Form for writing a new forum post.
 class CreatePostView extends StatefulWidget {
+  /// Creates the create post page.
   const CreatePostView({super.key});
 
   @override
   State<CreatePostView> createState() => _CreatePostViewState();
 }
 
+/// The state for the create post page.
 class _CreatePostViewState extends State<CreatePostView> {
+  /// Lets us run the validators of every text field at once.
   final _formKey = GlobalKey<FormState>();
 
+  /// Text field for the post title.
   final _titleController = TextEditingController();
+
+  /// Text field for the post description.
   final _descriptionController = TextEditingController();
+
+  /// Text field for how people can reach the author.
   final _contactController = TextEditingController();
 
+  /// Whether the post is an offer or a request.
   PostType _type = PostType.request;
 
+  /// Longest title allowed.
   static const int titleCharLimit = 199;
+
+  /// Longest description allowed.
   static const int descriptionCharLimit = 2000;
+
+  /// Longest contact text allowed.
   static const int contactCharLimit = 100;
 
   @override
@@ -33,6 +48,8 @@ class _CreatePostViewState extends State<CreatePostView> {
     super.dispose();
   }
 
+  /// Validates the form and publishes the post, going back on success or
+  /// showing an error message if it fails.
   Future<void> _submitPost() async {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) {
@@ -67,6 +84,7 @@ class _CreatePostViewState extends State<CreatePostView> {
     }
   }
 
+  /// Builds the post form, disabled while the provider is busy.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

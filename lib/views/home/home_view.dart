@@ -14,21 +14,28 @@ import 'package:provider/provider.dart';
 
 /// Home feed with upcoming events and a swipeable deck of neighbors.
 class HomeView extends StatefulWidget {
+  /// Creates the Home page.
   const HomeView({super.key});
 
+  /// Creates the state for the Home page.
   @override
   State<HomeView> createState() => _HomeViewState();
 }
 
+/// The state for the Home page.
 class _HomeViewState extends State<HomeView> {
+  /// Controls the swipeable deck of neighbor cards.
   final _deckController = PageController(viewportFraction: 0.88);
 
+  /// Frees the deck controller.
   @override
   void dispose() {
     _deckController.dispose();
     super.dispose();
   }
 
+  /// Builds the upcoming events row and the neighbor deck, with a refresh
+  /// button in the app bar.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -76,6 +83,10 @@ class _HomeViewState extends State<HomeView> {
   }
 
   /// A section heading, with optional gray text on the right.
+  ///
+  /// params:
+  /// - text: the heading text
+  /// - trailing: optional gray text at the end of the row
   Widget _heading(String text, {String? trailing}) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -107,6 +118,9 @@ class _HomeViewState extends State<HomeView> {
 
   /// The upcoming events as a row of date tiles, or a note when there are
   /// none.
+  ///
+  /// params:
+  /// - upcoming: the events to show
   Widget _eventsRow(List<Event> upcoming) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
@@ -136,6 +150,9 @@ class _HomeViewState extends State<HomeView> {
 
   /// One upcoming event: a date block, then the title, time, and place.
   /// Tapping it opens the event's details.
+  ///
+  /// params:
+  /// - event: the event to show
   Widget _dateTile(Event event) {
     final scheme = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
@@ -241,6 +258,10 @@ class _HomeViewState extends State<HomeView> {
   }
 
   /// The deck of neighbor cards, or a message when there's no one to show.
+  ///
+  /// params:
+  /// - provider: the recommended neighbors
+  /// - friends: used for the add friend buttons
   Widget _peopleDeck(RecommendationProvider provider, FriendProvider friends) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
@@ -272,6 +293,11 @@ class _HomeViewState extends State<HomeView> {
 
   /// One neighbor: photo, name, shared interests, bio, and the add friend
   /// and skip buttons.
+  ///
+  /// params:
+  /// - provider: used to find shared interests and skip the neighbor
+  /// - friends: used for the add friend button
+  /// - profile: the neighbor to show
   Widget _profileCard(
     RecommendationProvider provider,
     FriendProvider friends,
@@ -363,6 +389,9 @@ class _HomeViewState extends State<HomeView> {
   }
 
   /// A small rounded label for a shared interest.
+  ///
+  /// params:
+  /// - text: the interest
   Widget _chip(String text) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
@@ -384,6 +413,10 @@ class _HomeViewState extends State<HomeView> {
 
   /// Add friend, or accept their request, or a label once a request is
   /// sent or they're already friends.
+  ///
+  /// params:
+  /// - friends: the provider that sends or accepts the request
+  /// - profile: the neighbor the button is for
   Widget _friendButton(FriendProvider friends, Profile profile) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;

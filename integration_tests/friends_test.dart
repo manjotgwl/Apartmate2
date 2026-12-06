@@ -6,7 +6,10 @@ import 'package:opendoor/providers/friends/friend_provider.dart';
 import 'test_support/fakes.dart';
 import 'test_support/fixtures.dart';
 
+/// Tests for [FriendProvider] using a fake repository.
 void main() {
+  /// Checks that incoming requests load, and that adding someone who already
+  /// asked accepts their request instead of sending a new one.
   test(
     'friend provider loads lists and routes incoming add to accept',
     () async {
@@ -27,6 +30,8 @@ void main() {
     },
   );
 
+  /// Checks that a failed load sets [FriendProblem.loadFailed] and stops
+  /// loading.
   test('friend provider exposes failures and clears loading state', () async {
     final repository = FakeFriendRepository()..error = StateError('offline');
     final provider = FriendProvider(

@@ -18,19 +18,25 @@ class EventDetailsView extends StatefulWidget {
   /// Creates the details page for [event].
   const EventDetailsView({super.key, required this.event});
 
+  /// Creates the state for the details page.
   @override
   State<EventDetailsView> createState() => _EventDetailsViewState();
 }
 
+/// The state for the details page.
 class _EventDetailsViewState extends State<EventDetailsView> {
+  /// Whether an action is running, which disables the buttons.
   bool _busy = false;
 
+  /// Loads the list of people going when the page opens.
   @override
   void initState() {
     super.initState();
     context.read<EventProvider>().loadAttendees(widget.event.id);
   }
 
+  /// Builds the event info, the going and maybe buttons, the calendar
+  /// button, and the lists of attendees.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -154,6 +160,9 @@ class _EventDetailsViewState extends State<EventDetailsView> {
   }
 
   /// The newest copy of the event, or the one the page opened with.
+  ///
+  /// params:
+  /// - events: the provider that holds the loaded events
   Event _latest(EventProvider events) {
     for (final day in events.days) {
       for (final event in events.eventsOn(day)) {
@@ -167,6 +176,12 @@ class _EventDetailsViewState extends State<EventDetailsView> {
 
   /// A pill button for going or maybe. It's filled in when it's the
   /// user's answer, and tapping it again takes the answer back.
+  ///
+  /// params:
+  /// - events: the provider the RSVP goes through
+  /// - event: the event being answered
+  /// - status: the answer this button gives
+  /// - enabled: false when the button should be disabled (the event is full)
   Widget _rsvpButton(
     EventProvider events,
     Event event,
@@ -187,6 +202,11 @@ class _EventDetailsViewState extends State<EventDetailsView> {
   }
 
   /// The names of everyone with [status], separated by commas.
+  ///
+  /// params:
+  /// - events: the provider that holds the attendees
+  /// - event: the event to list people for
+  /// - status: going or maybe
   String _names(EventProvider events, Event event, RsvpStatus status) {
     final names = [
       for (final person in events.attendeesFor(event.id))
@@ -199,6 +219,10 @@ class _EventDetailsViewState extends State<EventDetailsView> {
 
   /// Runs an event action, then shows what went wrong, or [success] if
   /// it worked.
+  ///
+  /// params:
+  /// - action: the provider call to wait for
+  /// - success: the message to show when there is no problem
   Future<EventProblem?> _run(
     Future<EventProblem?> action, {
     String? success,
@@ -218,6 +242,10 @@ class _EventDetailsViewState extends State<EventDetailsView> {
   }
 
   /// Asks the host to confirm, then cancels the event and goes back.
+  ///
+  /// params:
+  /// - events: the provider that cancels the event
+  /// - event: the event to cancel
   Future<void> _cancel(EventProvider events, Event event) async {
     final navigator = Navigator.of(context);
     final l10n = AppLocalizations.of(context)!;

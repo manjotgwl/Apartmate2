@@ -8,10 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:opendoor/app_theme.dart';
 
+/// Loads the .env settings, connects to Supabase, restores the saved
+/// language, and starts the app.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // using an env file for database connection parameters
   await dotenv.load(fileName: '.env');
 
   await Supabase.initialize(
@@ -33,14 +34,16 @@ Future<void> main() async {
   );
 }
 
+/// The root widget. Sets the theme and language, and starts at the
+/// connectivity gate.
 class MyApp extends StatelessWidget {
+  /// Creates the root widget.
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<LocaleProvider>();
-    // must pass the connectivity gate to first enter the app,
-    // making the app online only
+    // the app is online only, so the connectivity gate comes first
     return MaterialApp(
       theme: AppTheme.light,
       locale: locale.locale,

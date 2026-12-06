@@ -5,6 +5,7 @@ class AppLogo extends StatelessWidget {
   /// Creates the logo.
   const AppLogo({super.key});
 
+  /// Builds the badge and name, read by screen readers as one label.
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

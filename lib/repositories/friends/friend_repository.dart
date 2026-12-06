@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Reads and writes the friend_requests table in Supabase.
 class FriendRepository {
+  /// The Supabase client used for every query.
   final SupabaseClient _client;
 
   /// Creates the repository.

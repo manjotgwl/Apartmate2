@@ -4,29 +4,43 @@ import 'package:opendoor/models/forum/forum_problem.dart';
 import 'package:opendoor/models/forum/post_type.dart';
 import 'package:opendoor/repositories/forum/forum_repository.dart';
 
-// Handles fetching, creating and resolving forum posts from the database.
-// Notifies listening widgets when data changes and when a rebuild is needed.
+/// Handles fetching, creating and resolving forum posts from the database.
+/// Notifies listening widgets when data changes and when a rebuild is needed.
 class ForumProvider extends ChangeNotifier {
-  final ForumRepository _repository; // forum_posts table
+  /// Reads and writes the forum_posts table.
+  final ForumRepository _repository;
 
-  List<ForumPost> _posts = []; // local copy of posts
+  /// Local copy of the open posts, newest first.
+  List<ForumPost> _posts = [];
 
-  bool _isLoading = false; // flag to signal when posts are loading
-  bool _isChanging =
-      false; // flag to signal when the current posts list is changing
+  /// Whether posts are loading.
+  bool _isLoading = false;
+
+  /// Whether a post is being created or resolved.
+  bool _isChanging = false;
+
+  /// Why the last action failed, or null if it worked.
   ForumProblem? _error;
 
-  bool _disposed =
-      false; // flag to keep track of whether or not this provider has been
-  // disposed
+  /// Whether this provider has been disposed.
+  bool _disposed = false;
 
-  // default ctor
+  /// Creates the provider.
+  ///
+  /// params:
+  /// - repository: reads and writes forum posts in Supabase
   ForumProvider(this._repository);
 
-  // getters
+  /// The open posts, newest first.
   List<ForumPost> get posts => List.unmodifiable(_posts);
+
+  /// Whether posts are loading.
   bool get isLoading => _isLoading;
+
+  /// Whether a post is being created or resolved.
   bool get isChanging => _isChanging;
+
+  /// Why the last action failed, or null if it worked.
   ForumProblem? get error => _error;
 
   @override
@@ -35,14 +49,17 @@ class ForumProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  // To avoid calling notify listeners on an already disposed provider
+  /// Notifies listeners unless the provider was already disposed.
   void _notify() {
     if (!_disposed) {
       notifyListeners();
     }
   }
 
-  // Returns a List of Forum Posts for a specific user
+  /// Returns a List of Forum Posts for a specific user.
+  ///
+  /// params:
+  /// - id: the user's id
   Future<List<ForumPost>> getPostsByUser(String id) async {
     return await _repository.getPostsByUser(id);
   }

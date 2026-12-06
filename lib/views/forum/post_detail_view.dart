@@ -7,10 +7,19 @@ import 'package:opendoor/providers/forum/forum_provider.dart';
 import 'package:opendoor/views/forum/forum_post_card.dart';
 import 'package:provider/provider.dart';
 
+/// Full details of one forum post, with a resolve button for its author.
 class PostDetailView extends StatelessWidget {
+  /// The post being shown.
   final ForumPost post;
+
+  /// The signed-in user's id, used to check if they wrote the post.
   final String currentUserId;
 
+  /// Creates the details page.
+  ///
+  /// params:
+  /// - post: the post to show
+  /// - currentUserId: the signed-in user's id
   const PostDetailView({
     super.key,
     required this.post,
@@ -72,6 +81,8 @@ class PostDetailView extends StatelessWidget {
     }
   }
 
+  /// Builds the header band, description, contact, and the resolve button
+  /// when the user is the author.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

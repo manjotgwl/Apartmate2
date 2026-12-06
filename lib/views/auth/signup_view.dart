@@ -4,28 +4,45 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:opendoor/repositories/auth/auth_repository.dart';
 
+/// Signup page.
 class SignupView extends StatefulWidget {
+  /// Creates the account with Supabase.
   final AuthRepository authRepository;
 
+  /// Creates the signup page.
+  ///
+  /// params:
+  /// - authRepository: used to register the new user
   const SignupView({super.key, required this.authRepository});
 
   @override
   State<SignupView> createState() => _SignupViewState();
 }
 
+/// The state for the signup page.
 class _SignupViewState extends State<SignupView> {
-  final _formKey =
-      GlobalKey<FormState>(); // so we can set up validators for each text field
-  final _emailController = TextEditingController(); // text field for email
-  final _passwordController =
-      TextEditingController(); // text field for password
-  final _confirmPasswordController =
-      TextEditingController(); // text field for confirm password
-  final _phoneController =
-      TextEditingController(); // text field for phone number
+  /// Lets us run the validators of every text field at once.
+  final _formKey = GlobalKey<FormState>();
 
+  /// Text field for the email.
+  final _emailController = TextEditingController();
+
+  /// Text field for the password.
+  final _passwordController = TextEditingController();
+
+  /// Text field for confirming the password.
+  final _confirmPasswordController = TextEditingController();
+
+  /// Text field for the phone number.
+  final _phoneController = TextEditingController();
+
+  /// Whether a signup request is already underway.
   bool _isLoading = false;
-  bool _obscurePassword = true; // show or hide password
+
+  /// Whether the password fields are hidden.
+  bool _obscurePassword = true;
+
+  /// Error shown under the fields, or null when there is none.
   String? _errorMessage;
 
   @override
@@ -37,6 +54,8 @@ class _SignupViewState extends State<SignupView> {
     super.dispose();
   }
 
+  /// Validates the form and registers the user, then goes back to login.
+  /// Shows an error if it fails.
   Future<void> _signUp() async {
     final l10n = AppLocalizations.of(context)!;
     if (_isLoading || !_formKey.currentState!.validate()) {
@@ -49,8 +68,7 @@ class _SignupViewState extends State<SignupView> {
     });
 
     try {
-      // store the response so we can check if a session is successfully established or
-      // if email verification is needed
+      // no session means the user still has to verify their email
       final response = await widget.authRepository.signUp(
         _emailController.text.trim(),
         _passwordController.text,
@@ -68,11 +86,8 @@ class _SignupViewState extends State<SignupView> {
 
       Navigator.pop(context);
     } on AuthException {
-      // when Authentication succeeds, AuthGate might have already removed current view from
-      // the widget tree before signIn finishes, and setState on an inactive widget is
-      // an error
-
-      // True for the rest of the if (mounted) checks in this file as well
+      // AuthGate may remove this view before signUp finishes, and setState on
+      // an inactive widget is an error. This applies to every mounted check here.
       if (mounted) {
         setState(() {
           _errorMessage = l10n.authFailed;
@@ -93,6 +108,7 @@ class _SignupViewState extends State<SignupView> {
     }
   }
 
+  /// Builds the signup form with the sign up button.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -115,7 +131,6 @@ class _SignupViewState extends State<SignupView> {
                       border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
-                      // validate email
                       if (value == null || value.trim().isEmpty) {
                         return l10n.enterEmail;
                       }
@@ -123,7 +138,7 @@ class _SignupViewState extends State<SignupView> {
                     },
                   ),
 
-                  const SizedBox(height: 16), // effectively a Spacer
+                  const SizedBox(height: 16),
 
                   TextFormField(
                     controller: _phoneController,
@@ -134,7 +149,6 @@ class _SignupViewState extends State<SignupView> {
                       border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
-                      // validate phone number
                       if (value == null || value.trim().isEmpty) {
                         return l10n.enterPhoneNumber;
                       }
@@ -152,7 +166,7 @@ class _SignupViewState extends State<SignupView> {
 
                   TextFormField(
                     controller: _passwordController,
-                    obscureText: _obscurePassword, // use field to hide password
+                    obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       labelText: l10n.password,
                       border: const OutlineInputBorder(),
@@ -190,7 +204,7 @@ class _SignupViewState extends State<SignupView> {
 
                   TextFormField(
                     controller: _confirmPasswordController,
-                    obscureText: _obscurePassword, // use field to hide password
+                    obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       labelText: l10n.confirmPassword,
                       border: const OutlineInputBorder(),
@@ -219,9 +233,9 @@ class _SignupViewState extends State<SignupView> {
                     },
                   ),
 
-                  if (_errorMessage != null) // show error message if not empty
+                  if (_errorMessage != null)
                     Semantics(
-                      liveRegion: true, // announce the error when it appears
+                      liveRegion: true,
                       child: Text(
                         _errorMessage!,
                         style: TextStyle(
@@ -235,11 +249,9 @@ class _SignupViewState extends State<SignupView> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: _isLoading ? null : _signUp, // hide sign in button in case sign in is already
-                      // being processed and to avoid double sign in calls
+                      onPressed: _isLoading ? null : _signUp,
                       child: _isLoading
                           ? SizedBox(
-                              // show a loading circle if sign is already being processed
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(

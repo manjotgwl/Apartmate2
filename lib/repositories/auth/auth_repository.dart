@@ -1,18 +1,28 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Provides access to supabase's session management
+/// Provides access to Supabase's session management.
 class AuthRepository {
+  /// The Supabase client whose auth session this repository manages.
   final SupabaseClient _client;
 
+  /// Creates the repository.
+  ///
+  /// params:
+  /// - client: the Supabase client
   AuthRepository(this._client);
 
-  // The user in the current session, null when signed out
+  /// The user in the current session, null when signed out.
   User? get currentUser => _client.auth.currentUser;
 
-  // returns events such as sign in, and sign out
+  /// Events such as signing in and signing out.
   Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
 
-  // Registers a user
+  /// Registers a user.
+  ///
+  /// params:
+  /// - email: the new user's email
+  /// - password: the new user's password
+  /// - phoneNumber: the new user's phone number, saved but not verified
   Future<AuthResponse> signUp(
     String email,
     String password,
@@ -21,22 +31,22 @@ class AuthRepository {
     return _client.auth.signUp(
       email: email,
       password: password,
-      data: {
-        'phone_number': phoneNumber,
-      }, // NOTE: here we don't use the phone field because that'll
-      // also require the user to verify their phone number.
-      // For now, the phone number is strictly only for item lending
-      // and facilitation of communication, so we wont verify it,
-      // at least for now.
+      // not the phone field, which would make the user verify the number;
+      // it's only used for item lending, so it stays unverified for now
+      data: {'phone_number': phoneNumber},
     );
   }
 
-  // Starts a session using the users email and password
+  /// Starts a session using the user's email and password.
+  ///
+  /// params:
+  /// - email: the user's email
+  /// - password: the user's password
   Future<AuthResponse> signIn(String email, String password) {
     return _client.auth.signInWithPassword(email: email, password: password);
   }
 
-  // Ends the current session
+  /// Ends the current session.
   Future<void> signOut() {
     return _client.auth.signOut();
   }

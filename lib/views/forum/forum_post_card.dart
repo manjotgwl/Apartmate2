@@ -12,6 +12,7 @@ class PostTypePill extends StatelessWidget {
   /// Creates the label for [type].
   const PostTypePill({super.key, required this.type});
 
+  /// Builds the colored pill.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -35,12 +36,23 @@ class PostTypePill extends StatelessWidget {
   }
 }
 
+/// A card in the forum list showing a post's type, age, title, a short
+/// description and contact.
 class ForumPostCard extends StatelessWidget {
+  /// The post shown on the card.
   final ForumPost post;
+
+  /// Called when the card is tapped.
   final VoidCallback onTap;
 
+  /// Creates the card.
+  ///
+  /// params:
+  /// - post: the post to show
+  /// - onTap: runs when the card is tapped
   const ForumPostCard({super.key, required this.post, required this.onTap});
 
+  /// Builds the tappable card.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
