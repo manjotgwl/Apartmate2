@@ -130,6 +130,17 @@ class _EventsViewState extends State<EventsView> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
+                  // A heading lets TalkBack users jump past the day chips.
+                  Semantics(
+                    header: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        eventDayLabel(context, events.days[_dayIndex]),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ),
                   if (events.loadProblem != null)
                     Text(eventProblemText(l10n, events.loadProblem!)),
                   if (events.isLoading && dayEvents.isEmpty)

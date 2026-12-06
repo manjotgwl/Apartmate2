@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:opendoor/l10n/generated/app_localizations.dart';
 import 'package:opendoor/models/events/event.dart';
 import 'package:opendoor/models/events/event_form_issue.dart';
@@ -356,6 +357,13 @@ class _EventFormViewState extends State<EventFormView> {
       );
     });
     if (_issues.isNotEmpty) {
+      final l10n = AppLocalizations.of(context)!;
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        _issues.map((issue) => eventFormIssueText(l10n, issue)).join('. '),
+        Directionality.of(context),
+        assertiveness: Assertiveness.assertive,
+      );
       return;
     }
     setState(() => _saving = true);
