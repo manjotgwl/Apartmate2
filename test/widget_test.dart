@@ -1,30 +1,65 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:opendoor/app_theme.dart';
+import 'package:opendoor/l10n/generated/app_localizations.dart';
+import 'package:opendoor/providers/shared/locale_provider.dart';
+import 'package:opendoor/views/shared/app_logo.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:opendoor/main.dart';
+/// Builds the app shell the same way MyApp does, with a simple home screen
+/// so the test doesn't need the internet or Supabase.
+Widget buildShell(LocaleProvider localeProvider) {
+  return ChangeNotifierProvider<LocaleProvider>.value(
+    value: localeProvider,
+    child: Consumer<LocaleProvider>(
+      builder: (context, locale, child) {
+        return MaterialApp(
+          theme: AppTheme.light,
+          locale: locale.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            appBar: AppBar(title: const AppLogo()),
+            body: Builder(
+              builder: (context) {
+                return Text(AppLocalizations.of(context)!.addToCalendar);
+              },
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('shows the Open Door logo', (tester) async {
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(buildShell(LocaleProvider(preferences)));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('OpenDoor'), findsOneWidget);
+    expect(find.bySemanticsLabel('OpenDoor'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('switching to Spanish updates the app text', (tester) async {
+    final preferences = await SharedPreferences.getInstance();
+    final localeProvider = LocaleProvider(preferences);
+    await localeProvider.setLocale(const Locale('en'));
+    await tester.pumpWidget(buildShell(localeProvider));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add to Google Calendar'), findsOneWidget);
+
+    await localeProvider.setLocale(const Locale('es'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Añadir a Google Calendar'), findsOneWidget);
+    expect(find.text('Add to Google Calendar'), findsNothing);
   });
 }
