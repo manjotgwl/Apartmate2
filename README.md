@@ -1,44 +1,48 @@
 ﻿# OpenDoor (formerly Apartmate)
 
-OpenDoor is a Flutter app that lets neighbors meet through shared interests, lend/borrow items, and also plan/join events. Users can discover other people with similar interests, become friends with other people by sending requests, create events and RSVP for them, post offers/requests in the community forum. The app supports English and Spanshish. 
+OpenDoor is a Flutter app that lets neighbors that otherwise would have never met, meet. Users can discover other people with similar interests, become friends with other people by sending requests, create events and RSVP for them, post offers/requests in the community forum. The app supports English and Spanshish. 
 
 ## Requirements
 
-- Install Flutter with a Dart SDK above version 3.14.0
+- Must have Flutter and Dart installed, with a Dart SDK above version 3.14.0
 - run `flutter pub get` to install all Dart Packages declared in `pubspec.yaml`
-- run `flutter doctor` to check your device(s) are configured and set up correctly. If there are any issues indicated by the output of the command, fix them.
-- Must use a device with an internet connection
-- Must have Supabase setup correctly
-- Sign up with an email address, password and phone number, or sign in with an existing account
+- run `flutter doctor` to check that your device(s) are configured and set up correctly. If there are any issues indicated by the output of the command, fix them.
+- Must have an internet connection
+- Must have the `.env` file setup correctly, see the Supabase configuration section below
 
 ### Supabase configuration
 
-Get the project URL and client key for the team's Supabase project, then create a file named `.env` in the project root (at the same level as `pubspec.yaml`) 
+Get the project URL and client key for the teams Supabase project, then create a file named `.env` in the project root (at the same level as `pubspec.yaml`) 
 
 ```dotenv
-SUPABASE_URL=https://your-project-ref.supabase.co
-SUPABASE_KEY=your-publishable-or-anon-key
+SUPABASE_URL=<SUPABASE PROJECT URL>
+SUPABASE_KEY=<SUPABASE PUBLISHABLE OR ANON KEY>
 ```
 
-Git ignores `.env`.
+Git ignores `.env` because we do not want to push secret keys
 
 A fresh Supabase project also needs email/password Auth, profile creation on signup, the `profiles`, `friend_requests`, `forum_posts`, `events`, and `event_attendees` tables, the `join_event` function for RSVPs, and the `avatars` storage bucket. Backend needs db and storage access policies for the operations performed in `lib/repositories`. The schema and polices are managed outside of this repository.
 
 ### Optional device features
 
-- Google Calendar export, enable the Google Calendar API in the OAuth project and add `GOOGLE_WEB_CLIENT_ID=your-web-oauth-client-id` to `.env`. On Android, register the app ID `com.example.opendoor` and the SHA-1 of the signing certificate used for the build. On iOS, configure the matching iOS OAuth client ID an dreversed URL scheme in `ios/Runner/Info.plist`. If the OAuth app is in testing mode, and the Google Account is a test user. The user authorizes Calendar access when exporting an event. Core app features use Supabase without Google credentials.
-- Event Distances, enable device location services and grant the app location permission to see distances to events.
+- Google Calendar export: to set up "Add to Google Calendar" on the event details screen, enable the Google Calendar API in your Google Cloud project and add `GOOGLE_WEB_CLIENT_ID=<WEB OAUTH CLIENT ID>` to `.env`.
+  - Android: create an Android OAuth client for `com.example.opendoor` using the SHA-1 fingerprint of the certificate that signs the build
+  - iOS: Create an iOS OAuth client for the apps bundle ID. In `ios/Runner/Info.plist`, set `GIDClientID` to that client ID and register the reversed client ID as a URL scheme under `CFBundleURLTypes`
+
+  If the OAuth app is in testing mode, add each Google account you plan to use as a test user. When prompted during export, sign in to Google and grant Calendar access. Core app features use Supabase and can run without Google credentials.
+
+- Event distances: enable location services on your device and grant OpenDoor location permission to see how far away events are
 
 ## Build and run
 
-From the repository root, after creating `.env`, run the following commands:
+After creating `.env`, run the following commands from the projects root:
 
 ```sh
 flutter pub get
 flutter run
 ```
 
-When prompted to choose a device, choose the device you want to run the app on.
+flutter run may or may not ask for the device you want to run the app on, if you are, just choose the device you want to run it on.
 
 To build an Android APK, run `flutter build apk`. On macOS, run `flutter build ios --simulator` to build for the iOS simulator.
 
@@ -46,13 +50,13 @@ To build an Android APK, run `flutter build apk`. On macOS, run `flutter build i
 
 | Path | What to look at |
 | --- | --- |
-| [lib/main.dart](lib/main.dart), [lib/app_theme.dart](lib/app_theme.dart) | App initialization, Supabase configuration, localization, and theme. |
-| [lib/views/connectivity](lib/views/connectivity/), [lib/views/auth](lib/views/auth/), [lib/views/shared/tabs_view.dart](lib/views/shared/tabs_view.dart) | `ConnectivityGate` handles offline access, `AuthGate` handles sessions and connects providers, and `TabsView` provides navigation after sign-in. |
-| [lib/views/home](lib/views/home/), [lib/views/friends](lib/views/friends/), [lib/views/profile](lib/views/profile/) | Neighbor recommendations, friend requests, and profile editing. [RecommendationProvider](lib/providers/recommendation/recommendation_provider.dart) ranks neighbors by shared interests. |
-| [lib/views/events](lib/views/events/), [lib/providers/events](lib/providers/events/) | Event browsing, creation, editing, and RSVPs. [EventRepository](lib/repositories/events/event_repository.dart) handles Supabase event data and [CalendarRepository](lib/repositories/events/calendar_repository.dart) exports events to Google Calendar. |
-| [lib/views/forum](lib/views/forum/), [lib/providers/forum](lib/providers/forum/) | Community offers and requests, including post creation, details, and resolution. |
-| [lib/providers](lib/providers/), [lib/repositories](lib/repositories/), [lib/models](lib/models/) | Feature state and UI actions, access to Supabase and device services, and data types with serialization. |
-| [lib/l10n](lib/l10n/) | English and Spanish message files, generated localization code, and formatting helpers. |
-| [test](test/), [integration_tests](integration_tests/) | Widget tests and feature tests. Run both suites with `flutter test test integration_tests`. |
+| `lib/main.dart`, `lib/app_theme.dart` | App initialization, Supabase configuration, localization, and theme. |
+| `lib/views/connectivity`, `lib/views/auth`, `lib/views/shared/tabs_view.dart` | `ConnectivityGate` handles offline access, `AuthGate` handles sessions and connects providers, and `TabsView` provides navigation after sign-in. |
+| `lib/views/home`, `lib/views/friends`, `lib/views/profile` | Neighbor recommendations, friend requests, and profile editing. `RecommendationProvider` ranks neighbors by shared interests. |
+| `lib/views/events`, `lib/providers/events` | Event browsing, creation, editing, and RSVPs. `EventRepository` handles Supabase event data and `CalendarRepository` exports events to Google Calendar. |
+| `lib/views/forum`, `lib/providers/forum` | Community offers and requests, including post creation, details, and resolution. |
+| `lib/providers`, `lib/repositories`, `lib/models` | Feature state and UI actions, access to Supabase and device services, and data types with serialization. |
+| `lib/l10n` | English and Spanish message files, generated localization code, and formatting helpers. |
+| `test`, `integration_tests` | Widget tests and feature tests. Run both suites with `flutter test test integration_tests`. |
 
 The root `.env` file is the app asset declared in `pubspec.yaml`.
