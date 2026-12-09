@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Open Door uses your location to show how far away events are.</string>
+	<string>Open Door uses your location to show how far away events are and connect you with nearby community members.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Open Door lets you choose a profile picture from your photos.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -73,8 +73,6 @@
 	<key>GIDClientID</key>
 	<string>148582994494-t5t6hpprub8s96dnunkg8vlnb2hadi68.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>OpenDoor uses your location to connect you with nearby community members.</string>
 	<array>
 		<dict>
 			<key>CFBundleTypeRole</key>
